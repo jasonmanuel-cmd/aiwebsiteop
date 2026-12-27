@@ -25,9 +25,9 @@
 
   // ---- Animated stat counters ----
   function animateCount(el) {
-    var target = parseFloat(el.getAttribute("data-count"));
+    var target = parseFloat(el.getAttribute("data-count")) || 0;
     var suffix = el.getAttribute("data-suffix") || "";
-    var prefix = el.textContent.trim().charAt(0) === "-" ? "-" : "";
+    var prefix = el.getAttribute("data-prefix") || "";
     var start = 0;
     var dur = 1100;
     var t0 = null;
