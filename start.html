@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tobira — Scan your site: what AI agents see</title>
+  <meta name="description" content="Paste any public URL and get a live AI-visibility report: what ChatGPT, Claude and Gemini see, everything that's wrong, and the exact files to fix it." />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="wizard-body">
+
+  <header class="nav nav--overlay">
+    <div class="container nav__inner">
+      <a class="brand" href="index.html" aria-label="Tobira home">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="26" height="26"><rect width="32" height="32" rx="9" fill="url(#g)"/><path d="M10 22V10h12M10 16h8" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/><defs><linearGradient id="g" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#5b4bff"/><stop offset="1" stop-color="#9b6bff"/></linearGradient></defs></svg>
+        </span>
+        <span class="brand__name">Tobira <span class="brand__tag">Scanner</span></span>
+      </a>
+      <div class="nav__cta">
+        <a class="btn btn--ghost btn--on-dark" href="index.html">← Back to site</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wizard">
+    <div class="container">
+
+      <!-- ============ STEP 1 · URL ENTRY ============ -->
+      <section class="wizard__step is-active" id="step-url" aria-labelledby="step-url-title">
+        <p class="wizard__kicker">AI-VISIBILITY SCAN · LIVE</p>
+        <h1 class="wizard__title" id="step-url-title">See your site the way <em>ChatGPT, Claude and Gemini</em> see it.</h1>
+        <p class="wizard__sub">Paste your URL. In seconds we map it, check 25 things an AI agent needs to answer for you — and hand you the exact files to fix what's wrong.</p>
+
+        <form class="scan-form" id="scan-form" autocomplete="off">
+          <div class="scan-form__bar">
+            <svg class="scan-form__globe" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.7 2.6 4 5.7 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.7-4-9s1.3-6.4 4-9Z" stroke="currentColor" stroke-width="1.8"/></svg>
+            <input class="scan-form__input" id="scan-url" name="url" type="text" inputmode="url" spellcheck="false" placeholder="yourcompany.com" aria-label="Your website URL" required />
+            <button class="btn btn--primary scan-form__btn" type="submit">Scan my site
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          <div class="scan-form__meta">
+            <span>✓ Free, no card</span>
+            <span>✓ 25-point AI-readiness check</span>
+            <span>✓ Fix files generated for you</span>
+            <button type="button" class="scan-form__try" id="try-self">or scan this very site</button>
+          </div>
+        </form>
+
+        <ul class="wizard__chips" aria-hidden="true">
+          <li>robots.txt</li><li>llms.txt</li><li>for-ai.json</li><li>JSON-LD</li><li>Open Graph</li><li>Prices</li><li>Contact signals</li><li>Security headers</li>
+        </ul>
+      </section>
+
+      <!-- ============ STEP 2 · SCANNING ============ -->
+      <section class="wizard__step" id="step-scan" aria-labelledby="step-scan-title" aria-live="polite">
+        <div class="scan-console">
+          <div class="scan-console__head">
+            <span class="scan-console__dot"></span><span class="scan-console__dot"></span><span class="scan-console__dot"></span>
+            <span class="scan-console__title">tobira scanner — <span id="scan-target">…</span></span>
+          </div>
+          <ol class="scan-list" id="scan-list"></ol>
+          <div class="scan-progress"><div class="scan-progress__bar" id="scan-progress"></div></div>
+          <p class="scan-status" id="scan-status">Starting scan…</p>
+        </div>
+      </section>
+
+      <!-- ============ STEP 3 · REPORT ============ -->
+      <section class="wizard__step" id="step-report" aria-labelledby="step-report-title">
+
+        <div class="report-head">
+          <div>
+            <p class="wizard__kicker wizard__kicker--ok">SCAN COMPLETE</p>
+            <h1 class="report__title" id="step-report-title">Here's what AI agents see on <span id="report-host">…</span></h1>
+            <p class="report__meta"><span id="report-url">…</span> · scanned <span id="report-time">…</span> · <span id="report-words">0</span> words · <span id="report-kb">0</span> KB HTML</p>
+          </div>
+          <button class="btn btn--ghost btn--on-dark" id="scan-another">↻ Scan another site</button>
+        </div>
+
+        <div class="report-grid">
+
+          <!-- Score card -->
+          <aside class="score-card">
+            <div class="score-card__dial-wrap">
+              <svg class="score-card__dial" viewBox="0 0 140 140" role="img" aria-label="AI-visibility score">
+                <circle class="dial__track" cx="70" cy="70" r="58" />
+                <circle class="dial__fill" id="dial-fill" cx="70" cy="70" r="58" />
+              </svg>
+              <div class="score-card__center">
+                <div class="score-card__num" id="score-num">0</div>
+                <div class="score-card__grade">Grade <span id="score-grade">–</span></div>
+              </div>
+            </div>
+            <h2 class="score-card__heading">AI-visibility score</h2>
+            <div class="score-card__pills">
+              <span class="pill pill--high"><b id="count-high">0</b> high</span>
+              <span class="pill pill--medium"><b id="count-medium">0</b> medium</span>
+              <span class="pill pill--low"><b id="count-low">0</b> low</span>
+              <span class="pill pill--ok"><b id="count-strengths">0</b> strengths</span>
+            </div>
+            <div class="score-card__verdict" id="verdict">…</div>
+            <a class="btn btn--primary score-card__cta" href="index.html#pricing">Create my agent — fix all of this</a>
+            <p class="score-card__note">Fixes below are ready to copy. Tobira can wire them in automatically.</p>
+          </aside>
+
+          <!-- Tabs -->
+          <div class="report-panel">
+            <div class="tabs" role="tablist" aria-label="Report sections">
+              <button class="tab is-active" role="tab" aria-selected="true" aria-controls="tab-issues" id="tabbtn-issues">What's wrong <span class="tab__count" id="tabcount-issues">0</span></button>
+              <button class="tab" role="tab" aria-selected="false" aria-controls="tab-extracted" id="tabbtn-extracted">What they extracted</button>
+              <button class="tab" role="tab" aria-selected="false" aria-controls="tab-fixpack" id="tabbtn-fixpack">Your fix pack <span class="tab__count">3</span></button>
+              <button class="tab" role="tab" aria-selected="false" aria-controls="tab-checks" id="tabbtn-checks">All checks</button>
+            </div>
+
+            <div class="tab-panel is-active" id="tab-issues" role="tabpanel" aria-labelledby="tabbtn-issues"></div>
+
+            <div class="tab-panel" id="tab-extracted" role="tabpanel" aria-labelledby="tabbtn-extracted"></div>
+
+            <div class="tab-panel" id="tab-fixpack" role="tabpanel" aria-labelledby="tabbtn-fixpack"></div>
+
+            <div class="tab-panel" id="tab-checks" role="tabpanel" aria-labelledby="tabbtn-checks"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ERROR ============ -->
+      <section class="wizard__step" id="step-error" aria-labelledby="step-error-title" aria-live="assertive">
+        <div class="error-card">
+          <div class="error-card__icon" aria-hidden="true">!</div>
+          <h2 class="error-card__title" id="step-error-title">We couldn't scan that site</h2>
+          <p class="error-card__msg" id="error-msg">Something went wrong.</p>
+          <ul class="error-card__hints">
+            <li>Use a public URL like <b>https://yourcompany.com</b></li>
+            <li>The site must be reachable from the internet (no localhost or VPN-only pages)</li>
+            <li>Very slow sites can time out — try again in a few seconds</li>
+          </ul>
+          <button class="btn btn--primary" id="error-retry">Try again</button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="footer footer--on-dark">
+    <div class="container footer__bottom">
+      <span>© 2026 Tobira · Replica built with REA's understand → rebuild method.</span>
+      <span><a href="index.html">Back to the site</a> · <a href="index.html#pricing">Pricing</a></span>
+    </div>
+  </footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+  var steps = { url: $('#step-url'), scan: $('#step-scan'), report: $('#step-report'), error: $('#step-error') };
+  function show(name) {
+    Object.keys(steps).forEach(function (k) { steps[k].classList.toggle('is-active', k === name); });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ---------- Step 1 → scan ---------- */
+  var form = $('#scan-form');
+  var input = $('#scan-url');
+
+  $('#try-self').addEventListener('click', function () {
+    input.value = window.location.origin;
+    form.dispatchEvent(new Event('submit', { cancelable: true }));
+  });
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var raw = (input.value || '').trim();
+    if (!raw) return;
+    if (!/^[a-z]+:\/\//i.test(raw)) raw = 'https://' + raw;
+    startScan(raw);
+  });
+
+  /* ---------- Step 2 · scanning animation + live fetch ---------- */
+  var CHECKLIST = [
+    'Connecting to the site',
+    'Fetching the homepage HTML',
+    'Reading robots.txt',
+    'Checking for llms.txt and for-ai.json',
+    'Parsing structured data (JSON-LD)',
+    'Extracting title, description, headings',
+    'Detecting prices, emails and phones',
+    'Checking Open Graph and canonical URL',
+    'Auditing security headers',
+    'Scoring 25 AI-readiness checks'
+  ];
+  var STATUS_LINES = [
+    'Opening a connection…',
+    'Downloading the page…',
+    'Asking /robots.txt what agents may see…',
+    'Looking for llms.txt…',
+    'Reading the JSON-LD the site publishes…',
+    'Mapping headings and sections…',
+    'Hunting for price figures…',
+    'Checking how the link previews…',
+    'Inspecting HSTS, CSP, frame rules…',
+    'Almost there — compiling your report…'
+  ];
+
+  var listEl = $('#scan-list');
+  var progressEl = $('#scan-progress');
+  var statusEl = $('#scan-status');
+  var targetEl = $('#scan-target');
+
+  function resetChecklist() {
+    listEl.innerHTML = '';
+    CHECKLIST.forEach(function (label) {
+      var li = document.createElement('li');
+      li.className = 'scan-item';
+      li.innerHTML = '<span class="scan-item__icon" aria-hidden="true"></span><span class="scan-item__label"></span>';
+      li.querySelector('.scan-item__label').textContent = label;
+      listEl.appendChild(li);
+    });
+    progressEl.style.width = '0%';
+  }
+
+  var checkTimer = null;
+  function animateChecklist(onDone) {
+    var items = Array.prototype.slice.call(listEl.children);
+    var i = 0;
+    clearInterval(checkTimer);
+    checkTimer = setInterval(function () {
+      if (i > 0) items[i - 1].classList.add('is-done');
+      if (i >= items.length) {
+        clearInterval(checkTimer);
+        progressEl.style.width = '100%';
+        statusEl.textContent = 'Compiling results…';
+        if (onDone) onDone();
+        return;
+      }
+      items[i].classList.add('is-running');
+      statusEl.textContent = STATUS_LINES[i] || 'Scanning…';
+      progressEl.style.width = Math.round(((i + 0.55) / items.length) * 100) + '%';
+      i += 1;
+    }, 420);
+  }
+
+  function startScan(rawUrl) {
+    show('scan');
+    var host;
+    try { host = new URL(rawUrl).hostname; } catch (e) { host = rawUrl; }
+    targetEl.textContent = host;
+    resetChecklist();
+
+    var fetchDone = false, animationDone = false, payload = null;
+
+    function finishIfReady() {
+      if (!fetchDone || !animationDone) return;
+      clearInterval(checkTimer);
+      Array.prototype.slice.call(listEl.children).forEach(function (li) { li.classList.add('is-done'); li.classList.remove('is-running'); });
+      handlePayload(payload);
+    }
+
+    animateChecklist(function () { animationDone = true; finishIfReady(); });
+
+    fetch('/api/scan', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: rawUrl })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (json) { payload = json; fetchDone = true; finishIfReady(); })
+      .catch(function () {
+        payload = { ok: false, error: 'Could not reach the scanner service. Check your connection and try again.' };
+        fetchDone = true; finishIfReady();
+      });
+  }
+
+  /* ---------- Step 3 · render report ---------- */
+  function el(tag, className, text) {
+    var n = document.createElement(tag);
+    if (className) n.className = className;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+
+  function handlePayload(json) {
+    if (!json || json.ok !== true) {
+      $('#error-msg').textContent = (json && json.error) || 'Scan failed.';
+      show('error');
+      return;
+    }
+    renderReport(json);
+    show('report');
+  }
+
+  function renderReport(json) {
+    var r = json.report;
+    var host = hostOf(json.finalUrl);
+    $('#report-host').textContent = host;
+    $('#report-url').textContent = json.finalUrl;
+    $('#report-time').textContent = new Date(json.scannedAt).toLocaleString();
+    $('#report-words').textContent = (r.wordCount || 0).toLocaleString();
+    $('#report-kb').textContent = String(Math.round(((r.htmlBytes || 0) / 1024) * 10) / 10);
+
+    // Dial
+    var CIRC = 2 * Math.PI * 58;
+    var fill = $('#dial-fill');
+    fill.style.strokeDasharray = String(CIRC);
+    fill.style.strokeDashoffset = String(CIRC);
+    var numEl = $('#score-num');
+    var target = r.score;
+    $('#score-grade').textContent = r.grade;
+    $('#count-high').textContent = r.counts.high;
+    $('#count-medium').textContent = r.counts.medium;
+    $('#count-low').textContent = r.counts.low;
+    $('#count-strengths').textContent = r.counts.strengths;
+    $('#tabcount-issues').textContent = r.issues.length;
+    $('#verdict').textContent = r.noindex
+      ? 'This page is marked noindex — AI assistants are told to ignore it entirely.'
+      : r.score >= 85 ? 'AI agents can read and quote this site well. A few touches and it sells.'
+      : r.score >= 70 ? 'Almost readable by agents, but key answers are locked in prose they cannot parse.'
+      : r.score >= 55 ? 'Partial. Agents get a vague picture and move on to a competitor.'
+      : r.score >= 40 ? 'Poor. Agents cannot reliably answer questions about this business.'
+      : 'Invisible. To AI agents, this site barely exists.';
+
+    requestAnimationFrame(function () {
+      fill.style.strokeDashoffset = String(CIRC * (1 - target / 100));
+    });
+    var start = null;
+    function tick(ts) {
+      if (!start) start = ts;
+      var p = Math.min((ts - start) / 900, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      numEl.textContent = String(Math.round(target * eased));
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
+    renderIssues(r.issues);
+    renderExtracted(r.extracted, r);
+    renderFixPack(json.files || {});
+    renderChecks(r.checks);
+  }
+
+  function hostOf(u) { try { return new URL(u).hostname; } catch (e) { return u || ''; } }
+
+  function renderIssues(issues) {
+    var host = $('#tab-issues');
+    host.innerHTML = '';
+    if (!issues.length) {
+      host.appendChild(el('div', 'issues-empty', 'No issues found — this site is in great shape for AI agents.'));
+      return;
+    }
+    issues.forEach(function (issue) {
+      var card = el('article', 'issue-card issue-card--' + issue.severity);
+      var top = el('div', 'issue-card__top');
+      top.appendChild(el('span', 'sev sev--' + issue.severity, issue.severity.toUpperCase()));
+      top.appendChild(el('span', 'issue-card__area', issue.area));
+      card.appendChild(top);
+      card.appendChild(el('h3', 'issue-card__title', issue.label));
+      card.appendChild(el('p', 'issue-card__detail', issue.detail));
+      var fix = el('p', 'issue-card__fix');
+      fix.appendChild(el('span', 'issue-card__fix-label', 'Fix → '));
+      fix.appendChild(document.createTextNode(issue.fix));
+      card.appendChild(fix);
+      host.appendChild(card);
+    });
+  }
+
+  function renderExtracted(ex, report) {
+    var host = $('#tab-extracted');
+    host.innerHTML = '';
+    var wrap = el('div', 'extracted');
+    function row(label, value) {
+      var item = el('div', 'extracted__item');
+      item.appendChild(el('div', 'extracted__label', label));
+      var val = el('div', 'extracted__value');
+      if (Array.isArray(value)) {
+        if (!value.length) { val.textContent = '—'; val.classList.add('is-missing'); }
+        else {
+          value.forEach(function (v) { val.appendChild(el('span', 'chip chip--mono', v)); });
+        }
+      } else {
+        val.textContent = value ? String(value) : '—';
+        if (!value) val.classList.add('is-missing');
+      }
+      item.appendChild(val);
+      wrap.appendChild(item);
+    }
+    row('Title', ex.title);
+    row('Meta description', ex.description);
+    row('Language', ex.lang);
+    row('Main heading (H1)', ex.h1);
+    row('Structured data (JSON-LD)', ex.jsonLdTypes);
+    row('Emails', ex.emails);
+    row('Phones', ex.phones);
+    row('Price figures', ex.prices);
+    host.appendChild(wrap);
+    if (report.noindex) {
+      host.appendChild(el('div', 'issues-empty issues-empty--warn', '⚠ This site is marked noindex. AI assistants and search engines are instructed to ignore it.'));
+    }
+  }
+
+  function renderFixPack(files) {
+    var host = $('#tab-fixpack');
+    host.innerHTML = '';
+    host.appendChild(el('p', 'fixpack__intro', 'Three drop-in files, generated from the scan. Review, adjust names and prices, publish — or let Tobira wire them in for you.'));
+    Object.keys(files).forEach(function (name) {
+      var block = el('div', 'code-card');
+      var bar = el('div', 'code-card__bar');
+      bar.appendChild(el('span', 'code-card__name', name));
+      var actions = el('span', 'code-card__actions');
+      var copyBtn = el('button', 'mini-btn', 'Copy');
+      copyBtn.type = 'button';
+      copyBtn.addEventListener('click', function () { copyText(files[name], copyBtn); });
+      var dlBtn = el('button', 'mini-btn', 'Download');
+      dlBtn.type = 'button';
+      dlBtn.addEventListener('click', function () { downloadFile(name, files[name]); });
+      actions.appendChild(copyBtn); actions.appendChild(dlBtn);
+      bar.appendChild(actions);
+      block.appendChild(bar);
+      var pre = el('pre', 'code-card__pre');
+      pre.textContent = files[name];
+      block.appendChild(pre);
+      host.appendChild(block);
+    });
+  }
+
+  function renderChecks(checks) {
+    var host = $('#tab-checks');
+    host.innerHTML = '';
+    var list = el('ul', 'checks-list');
+    checks.forEach(function (c) {
+      var li = el('li', 'check check--' + c.status);
+      li.appendChild(el('span', 'check__icon', c.status === 'pass' ? '✓' : c.status === 'warn' ? '!' : '✕'));
+      var body = el('div', 'check__body');
+      var line = el('div', 'check__line');
+      line.appendChild(el('span', 'check__label', c.label));
+      line.appendChild(el('span', 'check__area', c.area));
+      body.appendChild(line);
+      body.appendChild(el('p', 'check__detail', c.detail));
+      li.appendChild(body);
+      list.appendChild(li);
+    });
+    host.appendChild(list);
+  }
+
+  function copyText(text, btn) {
+    var done = function () { btn.textContent = 'Copied ✓'; setTimeout(function () { btn.textContent = 'Copy'; }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(done);
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) { /* noop */ }
+      document.body.removeChild(ta); done();
+    }
+  }
+
+  function downloadFile(name, content) {
+    var blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+
+  /* ---------- Tabs ---------- */
+  $$('.tabs .tab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      $$('.tabs .tab').forEach(function (t) {
+        var active = t === tab;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      $$('.tab-panel').forEach(function (p) {
+        p.classList.toggle('is-active', p.id === tab.getAttribute('aria-controls'));
+      });
+    });
+  });
+
+  /* ---------- Scan another / retry ---------- */
+  $('#scan-another').addEventListener('click', function () { input.value = ''; show('url'); input.focus(); });
+  $('#error-retry').addEventListener('click', function () { show('url'); input.focus(); });
+
+  /* ---------- Deep link: start.html?url=example.com ---------- */
+  try {
+    var q = new URLSearchParams(window.location.search).get('url');
+    if (q) { input.value = q; startScan(q); }
+  } catch (e) { /* ignore */ }
+})();
+</script>
+</body>
+</html>
