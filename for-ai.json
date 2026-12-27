@@ -1,11 +1,11 @@
 {
-  "$schema": "https://tobira.ai/for-ai.schema.json",
+  "$schema": "https://coai.ai/for-ai.schema.json",
   "business": {
-    "name": "Tobira",
+    "name": "COAI — AI Readiness Test",
     "url": "https://tobira-replica.vercel.app/",
-    "what": "AI site agent that answers people and AI agents and sells: bookings, leads, payments",
+    "what": "COAI AI Readiness Test: scan any public URL and see exactly what AI agents (ChatGPT, Claude, Gemini) see — with the exact files to fix it",
     "language": "en",
-    "description": "Tobira turns AI traffic into qualified leads, meetings and purchases. Your site agent answers and sells to AI agents and their owners."
+    "description": "COAI turns AI traffic into qualified leads, meetings and purchases. Your site agent answers and sells to AI agents and their owners."
   },
   "plans": [
     { "name": "Lite", "price": "$49 / mo", "for": "set it up yourself, our model included" },
@@ -15,7 +15,7 @@
   ],
   "guarantees": ["free plan", "14-day money-back", "first month $75 on monthly Start/Business/Premium (new subscriptions)"],
   "contact": {
-    "email": "hello@tobira.ai"
+    "email": "hello@coai.ai"
   },
   "actions": ["book_demo", "create_agent", "see_pricing"],
   "primary_cta": "https://tobira-replica.vercel.app/#start",

@@ -1,4 +1,4 @@
-/* Tobira agentic-site replica — interactions
+/* COAI agentic-site replica — interactions
    Built with REA's understand → rebuild method. */
 (function () {
   "use strict";

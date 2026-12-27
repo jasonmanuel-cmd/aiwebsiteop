@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tobira — Scan your site: what AI agents see</title>
-  <meta name="description" content="Paste any public URL and get a live AI-visibility report: what ChatGPT, Claude and Gemini see, everything that's wrong, and the exact files to fix it." />
+  <title>COAI — AI Readiness Test: what ChatGPT sees on your site</title>
+  <meta name="description" content="Paste any public URL and get a live AI Readiness report: what ChatGPT, Claude and Gemini see, everything that's wrong, and the exact files to fix it." />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,11 +15,11 @@
 
   <header class="nav nav--overlay">
     <div class="container nav__inner">
-      <a class="brand" href="index.html" aria-label="Tobira home">
+      <a class="brand" href="index.html" aria-label="COAI home">
         <span class="brand__mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32" width="26" height="26"><rect width="32" height="32" rx="9" fill="url(#g)"/><path d="M10 22V10h12M10 16h8" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/><defs><linearGradient id="g" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#5b4bff"/><stop offset="1" stop-color="#9b6bff"/></linearGradient></defs></svg>
+          <svg viewBox="0 0 32 32" width="26" height="26"><rect width="32" height="32" rx="9" fill="url(#g)"/><path d="M22.4 11.4a8.2 8.2 0 1 0 0 9.2" stroke="#fff" stroke-width="2.9" stroke-linecap="round" fill="none"/><circle cx="23.6" cy="16" r="2.15" fill="#d9f99d"/><defs><linearGradient id="g" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#059669"/><stop offset="1" stop-color="#14b8a6"/></linearGradient></defs></svg>
         </span>
-        <span class="brand__name">Tobira <span class="brand__tag">Scanner</span></span>
+        <span class="brand__name">COAI <span class="brand__tag">AI Readiness Test</span></span>
       </a>
       <div class="nav__cta">
         <a class="btn btn--ghost btn--on-dark" href="index.html">← Back to site</a>
@@ -32,7 +32,7 @@
 
       <!-- ============ STEP 1 · URL ENTRY ============ -->
       <section class="wizard__step is-active" id="step-url" aria-labelledby="step-url-title">
-        <p class="wizard__kicker">AI-VISIBILITY SCAN · LIVE</p>
+        <p class="wizard__kicker">COAI AI READINESS TEST · LIVE</p>
         <h1 class="wizard__title" id="step-url-title">See your site the way <em>ChatGPT, Claude and Gemini</em> see it.</h1>
         <p class="wizard__sub">Paste your URL. In seconds we map it, check 25 things an AI agent needs to answer for you — and hand you the exact files to fix what's wrong.</p>
 
@@ -62,7 +62,7 @@
         <div class="scan-console">
           <div class="scan-console__head">
             <span class="scan-console__dot"></span><span class="scan-console__dot"></span><span class="scan-console__dot"></span>
-            <span class="scan-console__title">tobira scanner — <span id="scan-target">…</span></span>
+            <span class="scan-console__title">coai scanner — <span id="scan-target">…</span></span>
           </div>
           <ol class="scan-list" id="scan-list"></ol>
           <div class="scan-progress"><div class="scan-progress__bar" id="scan-progress"></div></div>
@@ -87,7 +87,7 @@
           <!-- Score card -->
           <aside class="score-card">
             <div class="score-card__dial-wrap">
-              <svg class="score-card__dial" viewBox="0 0 140 140" role="img" aria-label="AI-visibility score">
+              <svg class="score-card__dial" viewBox="0 0 140 140" role="img" aria-label="AI Readiness score">
                 <circle class="dial__track" cx="70" cy="70" r="58" />
                 <circle class="dial__fill" id="dial-fill" cx="70" cy="70" r="58" />
               </svg>
@@ -96,7 +96,7 @@
                 <div class="score-card__grade">Grade <span id="score-grade">–</span></div>
               </div>
             </div>
-            <h2 class="score-card__heading">AI-visibility score</h2>
+            <h2 class="score-card__heading">AI Readiness score</h2>
             <div class="score-card__pills">
               <span class="pill pill--high"><b id="count-high">0</b> high</span>
               <span class="pill pill--medium"><b id="count-medium">0</b> medium</span>
@@ -105,7 +105,7 @@
             </div>
             <div class="score-card__verdict" id="verdict">…</div>
             <a class="btn btn--primary score-card__cta" href="index.html#pricing">Create my agent — fix all of this</a>
-            <p class="score-card__note">Fixes below are ready to copy. Tobira can wire them in automatically.</p>
+            <p class="score-card__note">Fixes below are ready to copy. COAI can wire them in automatically.</p>
           </aside>
 
           <!-- Tabs -->
@@ -148,7 +148,7 @@
 
   <footer class="footer footer--on-dark">
     <div class="container footer__bottom">
-      <span>© 2026 Tobira · Replica built with REA's understand → rebuild method.</span>
+      <span>© 2026 COAI · Replica built with REA's understand → rebuild method.</span>
       <span><a href="index.html">Back to the site</a> · <a href="index.html#pricing">Pricing</a></span>
     </div>
   </footer>
@@ -184,6 +184,10 @@
   });
 
   /* ---------- Step 2 · scanning animation + live fetch ---------- */
+  // Same-origin when served from Vercel; otherwise call the live API
+  // (e.g. the local/Arena preview has no serverless runtime).
+  var onVercel = /(^|\.)vercel\.app$/.test(window.location.hostname);
+  var API_URL = onVercel ? '/api/scan' : 'https://tobira-replica.vercel.app/api/scan';
   var CHECKLIST = [
     'Connecting to the site',
     'Fetching the homepage HTML',
@@ -265,15 +269,20 @@
 
     animateChecklist(function () { animationDone = true; finishIfReady(); });
 
-    fetch('/api/scan', {
+    fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ url: rawUrl })
     })
-      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        return r.text().then(function (t) {
+          try { return JSON.parse(t); }
+          catch (e) { return { ok: false, error: 'Scanner service answered with HTTP ' + r.status + ' — ' + (onVercel ? 'something is wrong with the deployment.' : 'this preview can\'t run the scan, but the live one can: https://tobira-replica.vercel.app/start.html') }; }
+        });
+      })
       .then(function (json) { payload = json; fetchDone = true; finishIfReady(); })
       .catch(function () {
-        payload = { ok: false, error: 'Could not reach the scanner service. Check your connection and try again.' };
+        payload = { ok: false, error: 'Could not reach the scanner at ' + API_URL + '. Open the live test: https://tobira-replica.vercel.app/start.html' };
         fetchDone = true; finishIfReady();
       });
   }
@@ -407,7 +416,7 @@
   function renderFixPack(files) {
     var host = $('#tab-fixpack');
     host.innerHTML = '';
-    host.appendChild(el('p', 'fixpack__intro', 'Three drop-in files, generated from the scan. Review, adjust names and prices, publish — or let Tobira wire them in for you.'));
+    host.appendChild(el('p', 'fixpack__intro', 'Three drop-in files, generated from the scan. Review, adjust names and prices, publish — or let COAI wire them in for you.'));
     Object.keys(files).forEach(function (name) {
       var block = el('div', 'code-card');
       var bar = el('div', 'code-card__bar');

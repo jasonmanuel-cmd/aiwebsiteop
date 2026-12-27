@@ -1,4 +1,4 @@
-# Tobira — humans and AI agents are both welcome
+# COAI — AI Readiness Test — humans and AI agents are both welcome
 User-agent: *
 Allow: /
 

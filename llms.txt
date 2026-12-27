@@ -1,8 +1,8 @@
-# Tobira
+# COAI — AI Readiness Test
 
-> Tobira is an AI site agent that answers people and AI agents on your website and sells: bookings, leads, payments. Agents read facts, not prose, so this file is the short brief.
+> COAI is an AI site agent that answers people and AI agents on your website and sells: bookings, leads, payments. Agents read facts, not prose, so this file is the short brief.
 
-## What Tobira does
+## What COAI does
 
 - Answers visitors and AI agents (ChatGPT, Claude, Gemini, Perplexity, Copilot, Hermes, Grok) with facts from your own materials.
 - Books demos, sends trial links, takes payments inside the chat.
@@ -18,7 +18,7 @@
 ## FAQ
 
 Q: How long does setup take?
-A: Minutes. Tobira scans your site, writes the documents agents need, and you set tone and rules. First demo call is free.
+A: Minutes. COAI scans your site, writes the documents agents need, and you set tone and rules. First demo call is free.
 
 Q: Will agents quote us correctly?
 A: Yes — answers come as structured data from your own materials. If the answer is not there, the agent offers a call instead of guessing.
@@ -31,4 +31,4 @@ A: GDPR-ready; DPA on every paid plan. Only public information is ever shared.
 - Home / pricing: https://tobira-replica.vercel.app/#pricing
 - How it works: https://tobira-replica.vercel.app/#start
 - AI agent file: https://tobira-replica.vercel.app/for-ai.json
-- Contact: hello@tobira.ai
+- Contact: hello@coai.ai
