@@ -398,7 +398,7 @@ function buildChecks(data) {
   add('Content signals', 'Contact links (mailto:/tel:)',
     data.links.mailto + data.links.tel > 0 ? 'pass' : (data.emails.length + data.phones.length > 0 ? 'warn' : 'fail'), 2,
     data.links.mailto + data.links.tel > 0 ? `${data.links.mailto} mailto:, ${data.links.tel} tel: link(s)` : 'Emails/phones present as text but not linked — agents prefer explicit hrefs.',
-    'Wrap the email in <a href="mailto:…"> and the phone in <a href="tel:…">.');
+    'Wrap the email in a mailto: link and the phone in a tel: link.');
 
   // --- AI access files: AI-crawler stance (3) ---
   add('AI access files', 'AI crawlers addressed in robots.txt',
