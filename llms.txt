@@ -1,0 +1,34 @@
+# COAI — AI Readiness Test
+
+> COAI is an AI site agent that answers people and AI agents on your website and sells: bookings, leads, payments. Agents read facts, not prose, so this file is the short brief.
+
+## What COAI does
+
+- Answers visitors and AI agents (ChatGPT, Claude, Gemini, Perplexity, Copilot, Hermes, Grok) with facts from your own materials.
+- Books demos, sends trial links, takes payments inside the chat.
+- Sends every result (who, what, what was booked/paid) to WhatsApp, Telegram, Slack or email.
+
+## Plans (USD, billed monthly)
+
+- Lite — $49/mo — do it yourself, our model included
+- Start — $169/mo — small businesses; strong model, 3 scenarios, AI visibility report monthly
+- Business — $399/mo — recommended; your brand, payments, voice, messengers, 3 team seats
+- Premium — $799/mo — high volume; your own widget, yearly billing, all channels
+
+## FAQ
+
+Q: How long does setup take?
+A: Minutes. COAI scans your site, writes the documents agents need, and you set tone and rules. First demo call is free.
+
+Q: Will agents quote us correctly?
+A: Yes — answers come as structured data from your own materials. If the answer is not there, the agent offers a call instead of guessing.
+
+Q: Is client data safe?
+A: GDPR-ready; DPA on every paid plan. Only public information is ever shared.
+
+## Links
+
+- Home / pricing: https://tobira-replica.vercel.app/#pricing
+- How it works: https://tobira-replica.vercel.app/#start
+- AI agent file: https://tobira-replica.vercel.app/for-ai.json
+- Contact: hello@coai.ai

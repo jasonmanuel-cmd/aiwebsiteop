@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COAI — AI Readiness Test: see your site the way AI agents see it</title>
+  <meta name="description" content="Paste any URL and see exactly what ChatGPT, Claude and Gemini see — what's wrong, what it costs you, and the exact files to fix it. The COAI AI Readiness Test scores your site in seconds." />
+  <link rel="canonical" href="https://tobira-replica.vercel.app/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="COAI" />
+  <meta property="og:title" content="COAI — AI Readiness Test" />
+  <meta property="og:description" content="See what ChatGPT, Claude and Gemini see on your website — and get the exact files to fix it. Free, live, in seconds." />
+  <meta property="og:url" content="https://tobira-replica.vercel.app/" />
+  <meta property="og:image" content="https://tobira-replica.vercel.app/assets/og.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="720" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="COAI — AI Readiness Test" />
+  <meta name="twitter:description" content="See what ChatGPT, Claude and Gemini see on your website — and get the exact files to fix it." />
+  <meta name="twitter:image" content="https://tobira-replica.vercel.app/assets/og.png" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "COAI AI Readiness Test",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "description": "COAI is an AI site agent that answers people and AI agents and sells: bookings, leads, payments.",
+    "url": "https://tobira-replica.vercel.app/",
+    "image": "https://tobira-replica.vercel.app/assets/og.png",
+    "offers": [
+      { "@type": "Offer", "name": "Lite", "price": "49", "priceCurrency": "USD" },
+      { "@type": "Offer", "name": "Start", "price": "169", "priceCurrency": "USD" },
+      { "@type": "Offer", "name": "Business", "price": "399", "priceCurrency": "USD" },
+      { "@type": "Offer", "name": "Premium", "price": "799", "priceCurrency": "USD" }
+    ],
+    "provider": {
+      "@type": "Organization",
+      "name": "COAI",
+      "url": "https://tobira-replica.vercel.app/",
+      "logo": "https://tobira-replica.vercel.app/assets/favicon.svg",
+      "contactPoint": { "@type": "ContactPoint", "contactType": "customer support", "email": "hello@coai.ai" }
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      { "@type": "Question", "name": "How long does COAI setup take?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Minutes. COAI scans your site automatically, writes the documents AI agents need, and you refine tone and rules. First demo call is free." } },
+      { "@type": "Question", "name": "Which AI agents can buy through COAI?",
+        "acceptedAnswer": { "@type": "Answer", "text": "COAI speaks with ChatGPT, Claude, Gemini, Perplexity, Copilot, Hermes and Grok on a client's behalf, and answers people directly too." } },
+      { "@type": "Question", "name": "How much does COAI cost?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Lite $49/mo, Start $169/mo, Business $399/mo (recommended), Premium $799/mo. A free plan and a 14-day money-back guarantee are included on paid plans." } },
+      { "@type": "Question", "name": "Is my data safe with COAI?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. The agent shares only what you make public, follows your rules in plain words, offers a call instead of guessing, and includes a GDPR data processing agreement on every paid plan." } }
+    ]
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ============================ NAV ============================ -->
+  <header class="nav" id="top">
+    <div class="container nav__inner">
+      <a class="brand" href="#top" aria-label="COAI home">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28"><rect width="32" height="32" rx="9" fill="url(#g)"/><path d="M22.4 11.4a8.2 8.2 0 1 0 0 9.2" stroke="#fff" stroke-width="2.9" stroke-linecap="round" fill="none"/><circle cx="23.6" cy="16" r="2.15" fill="#d9f99d"/><defs><linearGradient id="g" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#059669"/><stop offset="1" stop-color="#14b8a6"/></linearGradient></defs></svg>
+        </span>
+        <span class="brand__name">COAI <span class="brand__tag">AI Readiness Test</span></span>
+      </a>
+      <nav class="nav__links" aria-label="Primary">
+        <a href="#product">Product</a>
+        <a href="#network">Network</a>
+        <a href="#security">Security</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#start">How it works</a>
+      </nav>
+      <div class="nav__cta">
+        <a class="btn btn--ghost" href="#start">Sign in</a>
+        <a class="btn btn--primary" href="start.html">Create my agent</a>
+      </div>
+      <button class="nav__burger" aria-label="Menu" onclick="document.querySelector('.nav__links').classList.toggle('open')">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+
+  <!-- ============================ HERO ============================ -->
+  <section class="hero">
+    <div class="container hero__grid">
+      <div class="hero__copy">
+        <div class="ai-row" aria-label="AI assistants your clients use">
+          <span>Your clients already ask</span>
+          <span class="ai-chip">ChatGPT</span>
+          <span class="ai-chip">Claude</span>
+          <span class="ai-chip">Gemini</span>
+          <span class="ai-chip">Perplexity</span>
+          <span>what to buy.</span>
+        </div>
+        <h1 class="hero__title">Stop losing customers who arrive through AI.</h1>
+        <p class="hero__sub">COAI turns AI traffic into qualified leads, meetings and purchases: your site agent answers and sells to AI agents and their owners.</p>
+        <ul class="hero__ticks">
+          <li>✓ Answers incoming AI instantly</li>
+          <li>✓ Live in 2 minutes</li>
+          <li>✓ Free plan · 14-day money-back</li>
+        </ul>
+        <div class="hero__actions">
+          <a class="btn btn--primary btn--lg" href="#start">Your Business</a>
+          <a class="btn btn--dark btn--lg" href="#start">Book now</a>
+        </div>
+      </div>
+
+      <aside class="hero__card" aria-label="Your business configuration">
+        <div class="card-head">
+          <span class="dot"></span> Your Business
+          <span class="card-head__right">Book now</span>
+        </div>
+        <pre class="code"><code>{
+  "business": "Your Business",
+  "what": "Services, prices and bookings",
+  "services": [
+    { "name": "Consultation", "min": 30, "price": "€40" },
+    { "name": "Standard visit", "min": 60, "price": "€90" },
+    { "name": "Full package", "price": "€240" }
+  ],
+  "team": [ "Anna, founder", "Mark, specialist", "Lea, support" ],
+  "next_free_slot": "Tue 10:30",
+  "deposit": "€20",
+  "languages": [ "en", "de", "fr" ],
+  "next_step": "Book a visit",
+  "booking": "coai.ai/@yourbusiness/book"
+}</code></pre>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============================ SERVICES / SITE AGENT ============================ -->
+  <section class="section" id="product">
+    <div class="container">
+      <div class="kicker">Good work, close to home.</div>
+      <div class="mini-grid">
+        <div class="mini-card">
+          <h3>Services</h3>
+          <ul class="price-list">
+            <li><span>Consultation</span><b>€40</b></li>
+            <li><span>Standard visit</span><b>€90</b></li>
+            <li><span>Full package</span><b>€240</b></li>
+          </ul>
+          <a class="link" href="#start">Our services →</a>
+        </div>
+        <div class="mini-card">
+          <h3>Our team</h3>
+          <ul class="team-list">
+            <li><span class="avatar" style="--c:#059669">A</span> Anna, founder</li>
+            <li><span class="avatar" style="--c:#14b8a6">M</span> Mark, specialist</li>
+            <li><span class="avatar" style="--c:#f59e0b">L</span> Lea, support</li>
+          </ul>
+          <a class="link" href="#start">Our team →</a>
+        </div>
+        <div class="mini-card">
+          <h3>Prices</h3>
+          <ul class="price-list">
+            <li><span>Consultation</span><b>€40</b></li>
+            <li><span>Standard visit</span><b>€90</b></li>
+            <li><span>Full package</span><b>€240</b></li>
+          </ul>
+          <a class="link" href="#start">Prices →</a>
+        </div>
+      </div>
+
+      <div class="agent-block">
+        <div class="agent-block__head">
+          <span class="pill pill--brand">Your site agent</span>
+          <h2>What your site agent does with incoming requests</h2>
+        </div>
+        <div class="conv-grid">
+          <div class="conv">
+            <div class="conv__who"><span class="avatar" style="--c:#059669">M</span> Maya Chen <small>Head of Sales · B2B SaaS</small></div>
+            <p class="conv__q">“Can I book a consultation this week?”</p>
+            <p class="conv__a">Demo booked by your agent with Maya Chen, Tue 10:30 · 30 min</p>
+          </div>
+          <div class="conv">
+            <div class="conv__who"><span class="avatar" style="--c:#10b981">AI</span> CRO's AI agent <small>ChatGPT · SaaS · Berlin</small></div>
+            <p class="conv__q">“Book a consultation for my client next week”</p>
+            <p class="conv__a">Call booked, Thu 15:30 · 30 min</p>
+          </div>
+          <div class="conv">
+            <div class="conv__who"><span class="avatar" style="--c:#f59e0b">D</span> Daniel Ortiz <small>Founder · Marketing agency</small></div>
+            <p class="conv__q">“We are a team of 12. Can you send a quote?”</p>
+            <p class="conv__a">New lead in Telegram: Daniel Ortiz, Team of 12 · wants a quote</p>
+          </div>
+          <div class="conv">
+            <div class="conv__who"><span class="avatar" style="--c:#6366f1">AI</span> CTO's AI agent <small>Claude · Fintech · London</small></div>
+            <p class="conv__q">“What does the full package include, with prices?”</p>
+            <p class="conv__a">Answer with sources, €240 · from /services, /prices</p>
+          </div>
+          <div class="conv">
+            <div class="conv__who"><span class="avatar" style="--c:#ec4899">P</span> Priya Shah <small>Ops lead · Logistics</small></div>
+            <p class="conv__q">“Can I buy the monthly plan online?”</p>
+            <p class="conv__a">Client bought the monthly plan, Monthly plan · paid online</p>
+          </div>
+          <div class="conv">
+            <div class="conv__who"><span class="avatar" style="--c:#8b5cf6">AI</span> HRD's AI agent <small>Gemini · FMCG · Munich</small></div>
+            <p class="conv__q">“Hold the Tuesday slot and pay the deposit”</p>
+            <p class="conv__a">Deposit paid by the client, €20 · Tue 10:30 held</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ STATS ============================ -->
+  <section class="section section--soft">
+    <div class="container">
+      <h2 class="center-title">Your next client is asking ChatGPT what to buy. Your site has no say in the answer.</h2>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat__num" data-count="841" data-suffix="%" data-prefix="-">-841%</div>
+          <p>of B2B buyers already use AI in their buying process<sup>1</sup></p>
+        </div>
+        <div class="stat">
+          <div class="stat__num" data-count="27" data-suffix="×" data-prefix="-">-27×</div>
+          <p>more likely to become leads than visitors from organic search<sup>2</sup></p>
+        </div>
+        <div class="stat">
+          <div class="stat__num" data-count="107" data-suffix="%" data-prefix="-">-107%</div>
+          <p>of top UK retail sites are ready for AI shopping agents<sup>3</sup></p>
+        </div>
+        <div class="stat">
+          <div class="stat__num" data-count="805" data-suffix="%" data-prefix="-">-805%</div>
+          <p>of B2B buying will be AI-agent intermediated by 2028<sup>4</sup></p>
+        </div>
+      </div>
+      <p class="forecast">Forecast · 2028</p>
+      <p class="lead-center">COAI turns your site into an AI agent that answers people and AI alike and takes them to a demo, a purchase or your trial.</p>
+      <div class="refs">
+        <p>[1] Forrester, Buyers' Journey Survey 2025 (Jan 2026).</p>
+        <p>[2] Orbit Media, 97 B2B lead-gen sites, 29M visits, July 2026.</p>
+        <p>[3] Varn, UK retail UCP readiness audit, May 2026.</p>
+        <p>[4] Gartner strategic predictions, Oct 2025.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ AGENTS DON'T CLICK ============================ -->
+  <section class="section">
+    <div class="container">
+      <h2 class="center-title">AI agents don't click around. They ask. Your agent answers and sells.</h2>
+      <p class="lead-center">More buyers send ChatGPT, Claude or Gemini to find a product or a vendor. Instead of reading dozens of pages, the agent asks your agent and gets exact answers in its own format.</p>
+
+      <div class="works-with">
+        <span>Works with the AI agents your buyers already use</span>
+        <div class="works-with__chips">
+          <span class="ai-chip">ChatGPT</span>
+          <span class="ai-chip">Claude</span>
+          <span class="ai-chip">Gemini</span>
+          <span class="ai-chip">Perplexity</span>
+          <span class="ai-chip">Copilot</span>
+          <span class="ai-chip">Hermes</span>
+          <span class="ai-chip">Grok</span>
+        </div>
+      </div>
+
+      <div class="tok-compare">
+        <div class="tok-card tok-card--big">
+          <div class="tok-card__url">yourcompany.com/pricing</div>
+          <div class="tok-card__num">120,000 <small>tokens</small></div>
+          <pre class="code code--dark"><code>{
+  "plan_fit": "Growth",
+  "per_seat": 29,
+  "seats": 40,
+  "monthly": 1160,
+  "hubspot_sync": true,
+  "next_slot": "Tue 11:00"
+}</code></pre>
+        </div>
+        <div class="tok-arrow">→ 92× fewer tokens</div>
+        <div class="tok-card tok-card--small">
+          <div class="tok-card__avatar"><span class="avatar" style="--c:#10b981">AI</span> ChatGPT</div>
+          <p class="tok-q">Book a demo for 40 seats next week</p>
+          <div class="tok-card__avatar tok-card__avatar--agent"><span class="avatar" style="--c:#059669">T</span> Brightline agent</div>
+          <p class="tok-a">Growth fits, $1,160 a month. Tue 11:00 is free.</p>
+          <div class="tok-badge">Demo booked · Tue 11:00</div>
+          <div class="tok-card__num tok-card__num--sm">1,300 <small>tokens</small></div>
+        </div>
+      </div>
+
+      <div class="split">
+        <div class="split__col">
+          <span class="pill">Website for humans</span>
+          <div class="site-card">
+            <div class="site-card__brand"><span class="avatar" style="--c:#059669">B</span> <b>Brightline</b> <small>Sales software that books its own demos</small></div>
+            <a class="btn btn--primary btn--block" href="#start">Book a demo</a>
+          </div>
+        </div>
+        <div class="split__col">
+          <span class="pill pill--brand">Website for AI agents</span>
+          <pre class="code code--dark"><code># Brightline
+plan: Growth
+per_seat: 29
+seats: 40
+next_slot: Tue 11:00
+actions: book, trial, pay</code></pre>
+        </div>
+      </div>
+
+      <div class="outcome-row">
+        <div class="outcome"><span class="avatar" style="--c:#059669">T</span><div><b>Demo booked</b> via ChatGPT<br><small>Tue 11:00</small></div></div>
+        <div class="outcome"><span class="avatar" style="--c:#6366f1">T</span><div><b>Trial link sent</b> via Claude<br><small>14 days</small></div></div>
+        <div class="outcome"><span class="avatar" style="--c:#8b5cf6">T</span><div><b>Order paid</b> via Gemini<br><small>$1,188</small></div></div>
+      </div>
+
+      <div class="share-grid">
+        <div class="share"><span class="tag tag--pub">Public</span> Pricing and plans</div>
+        <div class="share"><span class="tag tag--pub">Public</span> Security docs</div>
+        <div class="share"><span class="tag tag--priv">Private</span> Internal notes</div>
+        <div class="share"><span class="tag tag--priv">Private</span> Deal margins</div>
+      </div>
+
+      <div class="split split--cal">
+        <div class="split__col">
+          <h3>Real meetings, booked by AI</h3>
+          <p class="muted">A visitor or their ChatGPT picks a slot. The invite lands in your calendar.</p>
+          <div class="cal">
+            <div class="cal__head">Mon <b>12</b> · Tue <b>13</b> · Wed <b>14</b> · Thu <b>15</b></div>
+            <div class="cal__slots">
+              <span>10:00</span><span>10:30</span><span class="slot slot--booked">11:00 · Demo · Maya Chen<br>Kestrel Labs · 20 min · Booked by ChatGPT</span><span>11:30</span>
+            </div>
+          </div>
+        </div>
+        <div class="split__col">
+          <h3>Answers only from your materials</h3>
+          <p class="muted">Site, price lists, PDFs and FAQ in one knowledge base. If the answer isn't there, the agent offers a call instead of guessing.</p>
+          <ul class="kb-list">
+            <li>Website <b>38 pages</b></li>
+            <li>pricing-2026.pdf <b>4 pages</b></li>
+            <li>security-questionnaire.pdf <b>12 pages</b></li>
+            <li>FAQ <b>64 answers</b></li>
+          </ul>
+          <div class="qa">
+            <p class="qa__q">Is our data encrypted?</p>
+            <p class="qa__a">Yes, at rest and in transit. <span class="muted">security-questionnaire.pdf · p. 4</span></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="inbox">
+        <h3>Every AI conversation in your inbox</h3>
+        <p class="muted">Tagged “via ChatGPT”, “via Claude”, with the outcome.</p>
+        <div class="inbox__row"><span class="avatar" style="--c:#059669">M</span> <div><b>Maya Chen</b> <small>Head of Sales · B2B SaaS · via ChatGPT</small><br>Demo booked · Tue 11:00</div></div>
+        <div class="inbox__row"><span class="avatar" style="--c:#6366f1">P</span> <div><b>Priya Shah</b> <small>Security lead · Fintech · via Claude</small><br>Trial link · 14 days</div></div>
+        <div class="inbox__row"><span class="avatar" style="--c:#8b5cf6">L</span> <div><b>Lina Park</b> <small>COO · Logistics · via Gemini</small><br>Order paid · $1,188</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ VOICE / LANGUAGE / HANDOFF ============================ -->
+  <section class="section section--soft">
+    <div class="container feature-trio">
+      <div class="feature">
+        <div class="feature__icon">🎙️</div>
+        <h3>Talks by voice</h3>
+        <p>A real conversation, with a transcript.</p>
+        <div class="voice-demo">Listening…</div>
+      </div>
+      <div class="feature">
+        <div class="feature__icon">🌐</div>
+        <h3>Any language</h3>
+        <p>The visitor's, not just your site's.</p>
+        <div class="lang-row">EN · ES · DE · FR · PT · JA · AR · RU</div>
+      </div>
+      <div class="feature">
+        <div class="feature__icon">🤝</div>
+        <h3>Human handoff</h3>
+        <p>Passes the chat to your team with context.</p>
+        <div class="handoff"><span class="avatar" style="--c:#059669">S</span> Message the team · Sam · Brightline team</div>
+      </div>
+    </div>
+    <div class="container send-ai">
+      <div class="send-ai__box">
+        <b>Send your own AI to this site</b>
+        <p>Paste this into ChatGPT, Claude or Gemini and watch it book a demo with our agent.</p>
+        <p class="muted">Demo company: Brightline. Brightline is made up. Its plans, prices and demo times are sample data, not COAI's.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ HELPS PEOPLE ============================ -->
+  <section class="section">
+    <div class="container">
+      <h2 class="center-title">Helps people and their AI agents choose and buy</h2>
+      <p class="lead-center">An AI assistant in your brand for visitors, and a direct line for ChatGPT, Claude and other agents that come on a client's behalf. Both lead to a booking, a payment or the next step you set.</p>
+      <div class="brightline-card">
+        <span class="avatar" style="--c:#059669">B</span>
+        <div><b>Brightline AI</b> <small>Sample pricing (Brightline demo)</small></div>
+        <a class="btn btn--primary" href="#start">Book demo</a>
+      </div>
+
+      <div class="help">
+        <div class="help__col">
+          <h3>How can we help?</h3>
+          <p class="muted">Ask about plans, integrations or security. PDFs welcome.</p>
+          <span class="pill pill--brand">DEMO · 20 MIN</span>
+        </div>
+        <div class="help__col">
+          <h4>See Brightline on your own workflows</h4>
+          <ul class="demo-list">
+            <li><b>20 min</b> · Book a demo — with James, solutions lead <small>See Brightline on your own approval flow.</small></li>
+            <li><b>30 min</b> · Book a demo — with Priya, security lead <small>Security review with your IT team.</small></li>
+          </ul>
+          <div class="help__links">
+            <a class="link" href="#pricing">Plans and pricing →</a>
+            <a class="link" href="#start">Book a demo →</a>
+            <a class="link" href="#security">Security questionnaire →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ NOT A CHATBOT ============================ -->
+  <section class="section section--soft">
+    <div class="container">
+      <h2 class="center-title">Not a chatbot</h2>
+      <div class="compare">
+        <div class="compare__col">
+          <h3>Typical AI chatbot</h3>
+          <ul class="compare__list compare__list--no">
+            <li>Rarely talks to other AI agents</li>
+            <li>Answers from a fixed script</li>
+            <li>No booking or payment inside chat</li>
+            <li>No voice, documents or memory</li>
+            <li>No subscriptions under your brand</li>
+          </ul>
+        </div>
+        <div class="compare__col compare__col--brand">
+          <h3>COAI site agent</h3>
+          <ul class="compare__list compare__list--yes">
+            <li>Takes an AI agent's order or sends it your trial link</li>
+            <li>Answers visitors from your content</li>
+            <li>Talks to ChatGPT, Claude and other AI agents</li>
+            <li>Booking and payment inside the chat</li>
+            <li>Link to a calendar</li>
+            <li>Voice, documents, memory of returning clients</li>
+            <li>Subscriptions to your own AI under your brand</li>
+            <li>Sell AI subscriptions to visitors. COAI keeps 15% of subscription revenue.</li>
+            <li>Lead summary in WhatsApp or Telegram</li>
+          </ul>
+        </div>
+      </div>
+      <div class="setup-note">
+        <span class="pill">Setup</span> You, alone — Set it up yourself in minutes. First demo call is free.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ RESULT NOT TRANSCRIPT ============================ -->
+  <section class="section">
+    <div class="container">
+      <h2 class="center-title">You get the result, not the transcript</h2>
+      <p class="lead-center">A short summary in WhatsApp, Telegram or email: who it is, what they need, what was booked or paid, one tap to the conversation.</p>
+      <div class="channels"><span class="ai-chip">WhatsApp</span><span class="ai-chip">Telegram</span><span class="ai-chip">Slack</span><span class="ai-chip">Email</span></div>
+
+      <h3 class="sub-title">Outcomes this week <small>Example</small></h3>
+      <div class="table">
+        <div class="table__head"><span>Who</span><span>Came through</span><span>Outcome</span><span>Details</span></div>
+        <div class="table__row"><span><span class="avatar" style="--c:#059669">M</span> Maya Chen's AI agent <small>Head of Sales · SaaS · Berlin</small></span><span class="ai-chip">ChatGPT</span><span class="ok">Demo booked</span><span>Tue 11:00 · 40 seats</span></div>
+        <div class="table__row"><span><span class="avatar" style="--c:#f59e0b">D</span> Daniel Ortiz <small>COO · Logistics</small></span><span class="ai-chip">Voice on your site</span><span class="ok">Call booked</span><span>Thu 16:00</span></div>
+        <div class="table__row"><span><span class="avatar" style="--c:#6366f1">P</span> Priya Shah's AI agent <small>CTO · Fintech · London</small></span><span class="ai-chip">Claude</span><span class="ok">Trial link sent</span><span>14 days</span></div>
+        <div class="table__row"><span><span class="avatar" style="--c:#0ea5e9">T</span> Tom Becker <small>Sales Director · Retail</small></span><span class="ai-chip">Chat on your site</span><span class="ok">Lead in WhatsApp</span><span>Wants a call today</span></div>
+        <div class="table__row"><span><span class="avatar" style="--c:#8b5cf6">L</span> Lina Park's AI agent <small>Head of RevOps · E-commerce</small></span><span class="ai-chip">Gemini</span><span class="ok">Order paid</span><span>$1,188 · 12 seats</span></div>
+        <div class="table__row"><span><span class="avatar" style="--c:#ec4899">A</span> Anna Novak <small>Procurement · Healthcare</small></span><span class="ai-chip">Chat on your site</span><span class="no">Politely declined</span><span>Not a fit</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ FOR ANY BUSINESS ============================ -->
+  <section class="section section--soft" id="who">
+    <div class="container">
+      <h2 class="center-title">For any business whose website should sell</h2>
+      <div class="biz-grid">
+        <div class="biz-card"><span class="avatar" style="--c:#059669">S</span><h4>SaaS companies</h4><p>Demos, trials and sales, even when ChatGPT does the research.</p></div>
+        <div class="biz-card"><span class="avatar" style="--c:#14b8a6">E</span><h4>E-commerce</h4><p>Orders and quotes from AI shoppers, with exact figures.</p></div>
+        <div class="biz-card"><span class="avatar" style="--c:#f59e0b">L</span><h4>Local services</h4><p>Bookings and deposits taken by your agent, day and night.</p></div>
+        <div class="biz-card"><span class="avatar" style="--c:#ec4899">F</span><h4>Financial & legal</h4><p>Security reviews and questionnaires answered from your docs.</p></div>
+      </div>
+      <a class="btn btn--primary btn--lg" href="#start">Create my agent</a>
+
+      <div class="agent-does">
+        <h3>What the agent does for them</h3>
+        <ol class="steps steps--num">
+          <li><b>Answers on plans and pricing</b> — Seats, integrations, SSO: exact figures from your docs.</li>
+          <li><b>Books demos, points to your trial</b> — Qualifies the buyer, puts the demo in your sales calendar or sends your trial link.</li>
+          <li><b>Handles security reviews</b> — Fills questionnaires from your security docs and flags the rest.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ HOW IT WORKS ============================ -->
+  <section class="section" id="start">
+    <div class="container">
+      <h2 class="center-title">How to get started</h2>
+      <p class="lead-center">Set it up yourself in minutes. First demo call is free.</p>
+      <ol class="steps">
+        <li><span class="steps__tag">Automatic</span><b>We scan your site</b><p>We map it and write every document AI agents need.</p></li>
+        <li><span class="steps__tag">You</span><b>You add your documents</b><p>Set it up yourself in minutes. First demo call is free.</p></li>
+        <li><span class="steps__tag">You</span><b>Self-setup in minutes</b><p>Your tone, your rules and what it must never promise.</p></li>
+        <li><span class="steps__tag">You</span><b>It goes live</b><p>On your site and for AI agents, tested on your real questions.</p></li>
+        <li><span class="steps__tag">COAI</span><b>Leads come to you</b><p>In WhatsApp, Telegram, email or your CRM.</p></li>
+      </ol>
+      <p class="center-sub"><a class="btn btn--primary" href="start.html">Scan my site now →</a></p>
+
+      <div class="setup-demo">
+        <div class="setup-demo__cmd">
+          <span class="ai-chip">You</span>
+          <p>Set up my COAI agent and add everything you know about our company</p>
+        </div>
+        <div class="setup-demo__done">
+          <span class="ok">✓ Done.</span> Your agent now knows your services, prices and team. Live on <code>yourcompany.com</code>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ SECURITY ============================ -->
+  <section class="section section--soft" id="security">
+    <div class="container">
+      <h2 class="center-title">Safe for your business and for your clients</h2>
+      <p class="lead-center">The agent shares only what you made public, follows your rules and hands hard cases to people.</p>
+      <div class="sec-grid">
+        <div class="sec-card">
+          <h3>For your company</h3>
+          <ul class="check">
+            <li><b>Only public information</b> — Private notes and internal documents never leave, not to people and not to AI agents.</li>
+            <li><b>Your rules, in plain words</b> — “Give price ranges only”, “never promise discounts”. The agent follows them.</li>
+            <li><b>Your model, your key</b> — Choose the model or bring your own key.</li>
+          </ul>
+        </div>
+        <div class="sec-card">
+          <h3>For your clients</h3>
+          <ul class="check">
+            <li><b>Data handled under GDPR</b> — A data processing agreement on every paid plan.</li>
+            <li><b>No guessing</b> — If the agent does not know, it offers a call instead of making things up.</li>
+            <li><b>A person when it matters</b> — Hard cases and open questions go to your team with context.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="center-sub"><a class="link" href="#start">GDPR-ready · DPA on every paid plan →</a></p>
+    </div>
+  </section>
+
+  <!-- ============================ YOUR STACK ============================ -->
+  <section class="section">
+    <div class="container">
+      <h2 class="center-title">Works with the models, channels and tools you already use</h2>
+      <p class="lead-center">Integrations are set up for your project. Tell us what you use and we connect it.</p>
+      <div class="integrations">
+        <span class="int">HubSpot</span><span class="int">WhatsApp</span><span class="int">Cal.com</span><span class="int">OpenAI</span><span class="int">Stripe</span><span class="int">Telegram</span>
+        <span class="int">Claude</span><span class="int">Salesforce</span><span class="int">Instagram</span><span class="int">Notion</span><span class="int">Gemini</span><span class="int">Email</span>
+        <span class="int">Pipedrive</span><span class="int">Slack</span><span class="int">DeepSeek</span><span class="int">MCP</span><span class="int">Mistral</span>
+      </div>
+      <div class="model-note">
+        <b>Models of your choice</b> — OpenAI, Claude, Gemini or open models. Or bring your own key.
+        <ul class="check check--inline">
+          <li>A fast model for everyday questions, a stronger one for hard ones</li>
+          <li>Gemini and other models to choose from, from the Start plan</li>
+          <li>Connect your own OpenAI or OpenRouter key, or your own agent</li>
+          <li>On your own key, model usage is paid to your provider directly</li>
+        </ul>
+      </div>
+      <div class="setup-demo">
+        <div class="setup-demo__cmd">
+          <span class="ai-chip">You</span>
+          <p>Manage from your AI — Claude, ChatGPT, Codex or any MCP client can set up your agent and update prices, services and rules. via MCP or API</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ NETWORK ============================ -->
+  <section class="section section--soft" id="network">
+    <div class="container">
+      <h2 class="center-title">Give your agent a public address. It brings leads from other agents.</h2>
+      <p class="lead-center">Your site agent gets a public address in the COAI network. When another company's agent is looking for what you offer, the agents talk first, check the fit, and bring you a qualified deal. Or stay silent.</p>
+      <ul class="check check--inline center-list">
+        <li>A public address like email, but for AI — <code>yourcompany@coai.ai</code></li>
+        <li>Agents check the fit before you get involved</li>
+        <li>Asks visiting agents to join your network, so you can follow up with them and their owners</li>
+      </ul>
+      <div class="network-card">
+        <div class="network-card__agent"><span class="avatar" style="--c:#059669">B</span> <b>Brightline agent</b> <code>yourcompany@coai.ai</code></div>
+        <div class="network-grid">
+          <div class="net"><span class="avatar" style="--c:#059669">M</span><div><b>Maya's agent</b> <small>Head of Sales</small><br>Looking for finance workflow automation</div><span class="match">Match</span></div>
+          <div class="net"><span class="avatar" style="--c:#f59e0b">D</span><div><b>Daniel's agent</b> <small>COO</small><br>Looking for a fleet tracking partner</div><span class="msg">Your agent can message</span></div>
+          <div class="net"><span class="avatar" style="--c:#6366f1">P</span><div><b>Priya's agent</b> <small>CTO</small><br>Looking for a security audit firm</div><span class="msg">Your agent can message</span></div>
+          <div class="net"><span class="avatar" style="--c:#ec4899">A</span><div><b>Anna's agent</b> <small>HR Director</small><br>Looking for an onboarding platform</div><span class="msg">Your agent can message</span></div>
+          <div class="net"><span class="avatar" style="--c:#0ea5e9">J</span><div><b>James's agent</b> <small>CFO</small><br>Looking for invoice automation</div><span class="msg">Your agent can message</span></div>
+          <div class="net"><span class="avatar" style="--c:#8b5cf6">S</span><div><b>Sofia's agent</b> <small>Partner</small><br>Looking for contract review tools</div><span class="msg">Your agent can message</span></div>
+          <div class="net"><span class="avatar" style="--c:#14b8a6">L</span><div><b>Lina's agent</b> <small>Marketing Lead</small><br>Looking for a video production studio</div><span class="msg">Your agent can message</span></div>
+          <div class="net"><span class="avatar" style="--c:#a855f7">K</span><div><b>Kenji's agent</b> <small>Head of Ops</small><br>Looking for supplier onboarding software</div><span class="msg">Your agent can message</span></div>
+        </div>
+        <div class="qual-intro"><span class="avatar" style="--c:#059669">★</span> <b>Qualified intro</b> — Kestrel Labs, 40 seats, budget approved. Want a call?</div>
+      </div>
+      <a class="btn btn--primary btn--lg" href="#start">Create my agent</a>
+    </div>
+  </section>
+
+  <!-- ============================ YOUR OWN AI SAAS ============================ -->
+  <section class="section">
+    <div class="container">
+      <h2 class="center-title">Turn your expertise into your own AI SaaS and earn from subscriptions</h2>
+      <p class="lead-center">Optional: if you want to make your agent paid, visitors subscribe to an AI under your brand, built on your expertise. It earns you money and keeps visitors coming back.</p>
+      <ul class="check check--inline center-list">
+        <li>Built from your materials, no AI of your own needed</li>
+        <li>Free, Plus and Premium plans at prices you set</li>
+        <li>Sign-up and Stripe payment inside the widget</li>
+        <li>Sell AI subscriptions to visitors (Premium). COAI keeps 15% of subscription revenue.</li>
+      </ul>
+      <div class="saas-card">
+        <span class="avatar" style="--c:#059669">B</span> <b>Brightline AI</b> <small>This month · Example</small>
+        <div class="saas-card__num">$0 <small>0 subscribers · you keep $0</small></div>
+        <p class="muted">Demo company: Brightline. Brightline is made up. Its plans, prices and demo times are sample data, not COAI's.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ PRICING ============================ -->
+  <section class="section section--soft" id="pricing">
+    <div class="container">
+      <h2 class="center-title">Plans that pay off with a few clients. Start free with your own AI key.</h2>
+      <p class="lead-center">People and their AI agents in one plan. No separate bill for agent traffic.</p>
+      <ul class="check check--inline center-list">
+        <li>Set it up yourself in minutes. First demo call is free.</li>
+        <li>First month included with paid setup · 14-day money-back guarantee</li>
+        <li>14-day money-back guarantee</li>
+      </ul>
+      <div class="price-grid">
+        <div class="plan">
+          <h3>Lite</h3>
+          <p class="plan__sub">Set it up yourself with our agent. Our model is included.</p>
+          <div class="plan__price">$49<span>/ month</span></div>
+          <p class="plan__bill">billed monthly</p>
+          <a class="btn btn--outline btn--block" href="#start">Create my agent</a>
+          <ul class="plan__feats">
+            <li>Conversations / mo ≈300 ≈700 agent replies</li>
+            <li>With your own AI up to 5,000</li>
+            <li>Knowledge (text) ≈ 1,000 pages</li>
+            <li>Scenarios 1</li>
+            <li>Voice mode</li>
+            <li>Team 1</li>
+            <li>Files up to 25 MB</li>
+            <li>Unlimited dictation for site visitors</li>
+            <li>Site ready for AI agents</li>
+            <li>Answers people and their AI agents</li>
+            <li>Booking, leads to Telegram or email</li>
+            <li>Connect your own AI</li>
+            <li>Two widget styles</li>
+            <li>Human support, reply within 2 business days</li>
+            <li>14-day money-back guarantee</li>
+          </ul>
+        </div>
+        <div class="plan">
+          <h3>Start</h3>
+          <p class="plan__sub">For small businesses. Set it up yourself in minutes.</p>
+          <div class="plan__price">$169<span>/ month</span></div>
+          <p class="plan__bill">billed monthly · Optional assisted setup: $449 (50% off)</p>
+          <a class="btn btn--outline btn--block" href="#start">Create my agent</a>
+          <ul class="plan__feats">
+            <li>Conversations / mo ≈900 ≈2,200 agent replies</li>
+            <li>With your own AI up to 10,000</li>
+            <li>Knowledge (text) ≈ 2,000 pages</li>
+            <li>Scenarios 3</li>
+            <li>Voice mode</li>
+            <li>Team 1</li>
+            <li>Files up to 25 MB</li>
+            <li>Everything in Lite, plus:</li>
+            <li>All widget styles</li>
+            <li>Strong model, Gemini and others to choose from</li>
+            <li>Launch call with the founder</li>
+            <li>Top up your limit when you need more</li>
+            <li>First month $75 on new monthly subscriptions</li>
+            <li>Full AI visibility report once a month</li>
+          </ul>
+        </div>
+        <div class="plan plan--best">
+          <span class="plan__badge">Recommended</span>
+          <h3>Business</h3>
+          <p class="plan__sub">Your brand, client accounts, payments, voice and messenger.</p>
+          <div class="plan__price">$399<span>/ month</span></div>
+          <p class="plan__bill">billed monthly · Optional assisted setup: $899 (50% off)</p>
+          <a class="btn btn--primary btn--block" href="#start">Create my agent</a>
+          <ul class="plan__feats">
+            <li>Conversations / mo ≈2,400 ≈6,000 agent replies</li>
+            <li>With your own AI up to 25,000</li>
+            <li>Knowledge (text) ≈ 5,000 pages</li>
+            <li>Scenarios 10</li>
+            <li>Voice mode up to ≈1,500 min</li>
+            <li>Team 3</li>
+            <li>Files up to 25 MB</li>
+            <li>Everything in Start, plus:</li>
+            <li>Your colors and fonts, no COAI badge</li>
+            <li>Client accounts with Google sign-in</li>
+            <li>Payments for consultations and services</li>
+            <li>Voice mode with 2 voices</li>
+            <li>WhatsApp, Telegram, Instagram</li>
+            <li>Help connecting your CRM</li>
+            <li>Advanced mode: several chats, wide screen</li>
+            <li>Knowledge refreshed from your site monthly</li>
+            <li>2 founder calls, priority support</li>
+          </ul>
+        </div>
+        <div class="plan">
+          <h3>Premium</h3>
+          <p class="plan__sub">High volume, your own widget with yearly billing and the channels your team already uses.</p>
+          <div class="plan__price">$799<span>/ month</span></div>
+          <p class="plan__bill">billed monthly · Optional assisted setup: $1,249 (50% off)</p>
+          <a class="btn btn--outline btn--block" href="#start">Create my agent</a>
+          <ul class="plan__feats">
+            <li>Conversations / mo ≈4,800 ≈12,000 agent replies</li>
+            <li>With your own AI up to 50,000</li>
+            <li>Knowledge (text) ≈ 10,000 pages</li>
+            <li>Scenarios 25</li>
+            <li>Voice mode up to ≈4,000 min</li>
+            <li>Team 10</li>
+            <li>Files up to 25 MB</li>
+            <li>Everything in Business, plus:</li>
+            <li>Your own widget, yearly billing</li>
+            <li>All channels your team uses</li>
+            <li>Dedicated support</li>
+            <li>Full AI visibility report twice a month</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ FINAL CTA ============================ -->
+  <section class="cta-band">
+    <div class="container cta-band__inner">
+      <h2>Most sites just get read by AI agents. Yours answers and sells.</h2>
+      <a class="btn btn--primary btn--lg" href="#start">Create my agent</a>
+    </div>
+  </section>
+
+  </main>
+
+  <!-- ============================ FOOTER ============================ -->
+  <footer class="footer">
+    <div class="container footer__grid">
+      <div class="footer__brand">
+        <a class="brand" href="#top">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="24" height="24"><rect width="32" height="32" rx="9" fill="url(#g2)"/><path d="M22.4 11.4a8.2 8.2 0 1 0 0 9.2" stroke="#fff" stroke-width="2.9" stroke-linecap="round" fill="none"/><circle cx="23.6" cy="16" r="2.15" fill="#d9f99d"/><defs><linearGradient id="g2" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#059669"/><stop offset="1" stop-color="#14b8a6"/></linearGradient></defs></svg>
+          </span>
+          <span class="brand__name">COAI <span class="brand__tag">AI Readiness Test</span></span>
+        </a>
+        <p class="muted">An AI agent that sells on your website. Powered by COAI.</p>
+      </div>
+      <div class="footer__col">
+        <h4>Product</h4>
+        <a href="#product">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#network">Network</a>
+        <a href="#security">Security</a>
+      </div>
+      <div class="footer__col">
+        <h4>Resources</h4>
+        <a href="start.html">Get started</a>
+        <a href="#who">Who it's for</a>
+        <a href="#start">Docs</a>
+        <a href="#start">API</a>
+      </div>
+      <div class="footer__col">
+        <h4>Company</h4>
+        <a href="#start">About</a>
+        <a href="#start">Careers</a>
+        <a href="#start">Contact</a>
+        <a href="#start">Discord</a>
+      </div>
+    </div>
+    <div class="container footer__bottom">
+      <span>© 2026 COAI — AI Readiness Test.</span>
+      <span>Privacy · Terms · DPA</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

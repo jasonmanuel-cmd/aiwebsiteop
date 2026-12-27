@@ -1,0 +1,25 @@
+# COAI — AI Readiness Test — humans and AI agents are both welcome
+User-agent: *
+Allow: /
+
+# AI agents explicitly allowed
+User-agent: GPTBot
+Allow: /
+User-agent: ChatGPT-User
+Allow: /
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: anthropic-ai
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: Google-Extended
+Allow: /
+User-agent: CCBot
+Allow: /
+User-agent: Bytespider
+Allow: /
+
+Sitemap: https://tobira-replica.vercel.app/sitemap.xml
