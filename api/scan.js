@@ -177,18 +177,29 @@ function metaContent(html, name) {
 function attrOf(tag, attr) {
   return firstMatch(new RegExp(attr + '=["\']([^"\']*)["\']', 'i'), tag);
 }
-function extractJsonLdTypes(html) {
+function extractJsonLd(html) {
   const types = [];
   const re = /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
   let m;
+  let offers = 0;
+  let blocks = 0;
   while ((m = re.exec(html))) {
+    blocks += 1;
     try {
       const parsed = JSON.parse(m[1].trim());
       const collect = (node, depth = 0) => {
         if (!node || typeof node !== 'object' || depth > 6) return;
         const t = node['@type'];
-        if (typeof t === 'string') types.push(t);
-        else if (Array.isArray(t)) t.forEach((x) => typeof x === 'string' && types.push(x));
+        if (typeof t === 'string') {
+          types.push(t);
+          const lc = t.toLowerCase();
+          if (lc === 'offer' || lc === 'aggregateoffer') offers += 1;
+        } else if (Array.isArray(t)) t.forEach((x) => {
+          if (typeof x !== 'string') return;
+          types.push(x);
+          const lc = x.toLowerCase();
+          if (lc === 'offer' || lc === 'aggregateoffer') offers += 1;
+        });
         for (const key of Object.keys(node)) {
           if (key === '@type' || key === '@context') continue;
           const value = node[key];
@@ -203,7 +214,7 @@ function extractJsonLdTypes(html) {
       types.push('__invalid_jsonld__');
     }
   }
-  return types;
+  return { types, offers, blocks };
 }
 function unique(arr, limit) {
   const seen = new Set(); const out = [];
@@ -238,10 +249,54 @@ function extractPrices(text) {
   return unique((text.match(re) || []).map((s) => s.replace(/\s+/g, ' ').trim()), 10);
 }
 
+function extractLinks(html, pageHost) {
+  const hrefs = [...String(html).matchAll(/<a\b[^>]*href=["']([^"']+)["']/gi)].map((m) => m[1].trim());
+  let external = 0;
+  let internal = 0;
+  for (const href of hrefs) {
+    if (/^(mailto:|tel:|#|javascript:)/i.test(href)) continue;
+    try {
+      const u = new URL(href, 'https://' + (pageHost || 'example.invalid') + '/');
+      if (pageHost && u.hostname && u.hostname.replace(/^www\./, '') === pageHost.replace(/^www\./, '')) internal += 1; else external += 1;
+    } catch { /* unparseable href — ignore */ }
+  }
+  const mailto = (String(html).match(/href=["']mailto:/gi) || []).length;
+  const tel = (String(html).match(/href=["']tel:/gi) || []).length;
+  return { total: internal + external, internal, external, mailto, tel };
+}
+const SOCIAL_NETWORKS = [
+  ['linkedin', /linkedin\.com\//i],
+  ['x', /(?:^|\/\/|www\.)(?:x|twitter)\.com\//i],
+  ['instagram', /instagram\.com\//i],
+  ['facebook', /facebook\.com\/|fb\.com\//i],
+  ['youtube', /youtube\.com\/|youtu\.be\//i],
+  ['tiktok', /tiktok\.com\//i],
+  ['github', /github\.com\//i],
+  ['pinterest', /pinterest\.com\//i],
+  ['medium', /medium\.com\//i],
+];
+function extractSocials(html) {
+  const out = [];
+  for (const [name, re] of SOCIAL_NETWORKS) if (re.test(html)) out.push(name);
+  return out;
+}
+function countForms(html) {
+  return (String(html).match(/<form\b/gi) || []).length;
+}
+function hasConversionCta(text, html) {
+  const body = String(text || '');
+  if (countForms(html) > 0) return true;
+  return /request\s+(a\s+)?(free\s+)?(quote|estimate|callback|consultation)|get\s+(a\s+)?(quote|estimate|proposal|in\s+touch)|book\s+(a\s+)?(call|demo|appointment|consultation|meeting)|schedule\s+(a\s+)?(call|demo|appointment|consultation)|calendly|reserve\s+(a\s+)?(table|room|spot)|contact\s+us/i.test(body);
+}
+const AI_BOT_RE = /gptbot|chatgpt-user|oai-searchbot|claudebot|claude-web|anthropic-ai|perplexitybot|perplexity-user|google-extended|ccbot|applebot-extended|bytespider|amazonbot|meta-externalagent/i;
+function robotsMentionsAi(robotsTxt) {
+  return AI_BOT_RE.test(String(robotsTxt || ''));
+}
+
 const ORG_TYPES = new Set(['organization', 'corporation', 'store', 'restaurant', 'cafe', 'bar', 'bakery', 'bookstore', 'florist', 'museum', 'theater', 'hotel', 'motel', 'dentist', 'physician', 'attorney', 'plumber', 'electrician', 'locksmith', 'roofer', 'painter', 'hvacbusiness', 'movingcompany', 'accountingservice', 'insuranceagency', 'realestateagent', 'travelagency', 'childcare', 'autorepair', 'beautysalon', 'hairsalon', 'veterinarycare', 'constructioncompany', 'drycleaning', 'laundry', 'sportsactivitylocation', 'healthclub', 'ngo', 'nonprofitorganization', 'governmentorganization', 'educationalorganization']);
 function isOrgType(t) {
   const x = String(t || '').toLowerCase();
-  return ORG_TYPES.has(x) || x.endsWith('business') || x.endsWith('organization') || x.endsWith('agency');
+  return ORG_TYPES.has(x) || x.endsWith('business') || x.endsWith('organization') || x.endsWith('agency') || x.endsWith('contractor');
 }
 const PRODUCT_TYPES = new Set(['product', 'service', 'offer', 'aggregateoffer']);
 const FAQ_TYPES = new Set(['faqpage', 'question', 'howto']);
@@ -328,6 +383,39 @@ function buildChecks(data) {
   add('Security headers', 'Content-Security-Policy', H.csp ? 'pass' : 'warn', 2, H.csp ? 'Present.' : 'Missing.', 'Send a Content-Security-Policy header.');
   add('Security headers', 'Referrer-Policy', H.referrer ? 'pass' : 'warn', 1, H.referrer || 'Missing.', 'Send Referrer-Policy: strict-origin-when-cross-origin.');
 
+  // --- Structured data: offer markup (3) ---
+  add('Structured data', 'Offers marked up with price', data.offersCount > 0 ? 'pass' : 'warn', 3,
+    data.offersCount > 0 ? `${data.offersCount} offer block(s) in JSON-LD` : 'No Offer/Product price markup (prices on the page alone are not enough).',
+    'Mark each priced service/product as a Product/Service with hasOfferCatalog or offers → Offer with price and priceCurrency.');
+
+  // --- Content signals: depth, conversion, contact linking (7) ---
+  add('Content signals', 'Content depth (≥300 words)', data.wordCount >= 300 ? 'pass' : data.wordCount >= 100 ? 'warn' : 'fail', 3,
+    `${data.wordCount} words of visible text`,
+    'Give agents at least a few hundred words of concrete information: services, prices, coverage area, FAQ.');
+  add('Content signals', 'Conversion path (form or CTA)', data.hasCta ? 'pass' : 'fail', 2,
+    data.hasCta ? (data.forms > 0 ? `${data.forms} form(s) and/or booking CTA detected` : 'Booking / quote / contact CTA copy detected') : 'No form, booking link or quote CTA found.',
+    'Add a visible conversion path: a short form, a Calendly/booking link, or explicit “request a quote” copy an agent can point users to.');
+  add('Content signals', 'Contact links (mailto:/tel:)',
+    data.links.mailto + data.links.tel > 0 ? 'pass' : (data.emails.length + data.phones.length > 0 ? 'warn' : 'fail'), 2,
+    data.links.mailto + data.links.tel > 0 ? `${data.links.mailto} mailto:, ${data.links.tel} tel: link(s)` : 'Emails/phones present as text but not linked — agents prefer explicit hrefs.',
+    'Wrap the email in <a href="mailto:…"> and the phone in <a href="tel:…">.');
+
+  // --- AI access files: AI-crawler stance (3) ---
+  add('AI access files', 'AI crawlers addressed in robots.txt',
+    data.robotsTxt === null ? 'warn' : (data.aiBotsInRobots ? 'pass' : 'warn'), 3,
+    data.robotsTxt === null ? 'No robots.txt to check — crawlers default to allow.' : (data.aiBotsInRobots ? 'Explicit AI crawler rules found (GPTBot, ClaudeBot, PerplexityBot, …).' : 'robots.txt is silent on AI crawlers — default is allow, but say so explicitly.'),
+    'Add an “AI crawlers” group to robots.txt with explicit Allow:/Disallow: lines for GPTBot, ClaudeBot, PerplexityBot, Google-Extended, CCBot.');
+
+  // --- Social & presence: profiles (3) ---
+  add('Social & presence', 'Social profiles linked', data.socials.length >= 2 ? 'pass' : data.socials.length === 1 ? 'warn' : 'warn', 3,
+    data.socials.length ? `Detected: ${data.socials.join(', ')}` : 'No social profile links detected.',
+    'Link at least your primary profiles (LinkedIn, Instagram, YouTube…) in the footer — agents use them to verify the business exists.');
+
+  // --- Security & headers: indexing directives (2) ---
+  add('Security headers', 'X-Robots-Tag (indexing)', data.xRobotsNoindex ? 'fail' : 'pass', 2,
+    data.xRobotsNoindex ? 'X-Robots-Tag: noindex — the whole site is hidden from crawlers.' : 'No noindex directive in X-Robots-Tag.',
+    'Remove the noindex directive (or scope it to staging paths only).');
+
   // --- Social / agent presence (10) ---
   add('Social & presence', 'Open Graph tags', data.ogTitle && data.ogDescription && data.ogImage ? 'pass' : data.ogTitle || data.ogDescription ? 'warn' : 'fail', 7,
     `og:title ${data.ogTitle ? '✓' : '✗'} · og:description ${data.ogDescription ? '✓' : '✗'} · og:image ${data.ogImage ? '✓' : '✗'}`,
@@ -352,17 +440,28 @@ function analyze(html, opts = {}) {
   const h1Matches = [...html.matchAll(/<h1[\s>][\s\S]*?<\/h1>/gi)].map((m) => stripTags(m[0]));
   const h2Count = (html.match(/<h2[\s>]/gi) || []).length;
   const h3Count = (html.match(/<h3[\s>]/gi) || []).length;
-  const jsonLdTypes = extractJsonLdTypes(html);
+  const ld = extractJsonLd(html);
+  const jsonLdTypes = ld.types;
+  let pageHost = null;
+  try { pageHost = new URL(finalUrl).hostname; } catch { /* keep */ }
   const text = textOnly(html);
   const emails = extractEmails(html);
   const phones = extractPhones(html);
   const prices = extractPrices(text);
+  const links = extractLinks(html, pageHost);
+  const socials = extractSocials(html);
+  const forms = countForms(html);
   const imgTags = html.match(/<img\b[^>]*>/gi) || [];
   const imgCount = imgTags.length;
   const altsOk = imgTags.filter((t) => /\salt\s*=\s*"[^"]+"|\salt\s*=\s*'[^']+'/i.test(t)).length;
   const altCoverage = imgCount === 0 ? 1 : altsOk / imgCount;
   const wordCount = text.split(/\s+/).filter(Boolean).length;
-  const noindex = /<meta[^>]+name=["']robots["'][^>]*noindex/i.test(html);
+  const metaNoindex = /<meta[^>]+name=["']robots["'][^>]*noindex/i.test(html);
+  const xRobotsNoindex = /noindex/i.test(String(securityHeaders['xRobotsTag'] || ''));
+  const noindex = metaNoindex || xRobotsNoindex;
+  const htmlBytes = opts.htmlBytes ?? html.length;
+  const htmlTokens = Math.max(1, Math.ceil(htmlBytes / 4));
+  const readingTimeMin = Math.max(0.1, Math.round((wordCount / 220) * 10) / 10);
 
   const data = {
     title: title ? decodeEntities(title).trim() : null,
@@ -377,10 +476,19 @@ function analyze(html, opts = {}) {
     h1Text: h1Matches[0] || null,
     h2Count, h3Count,
     jsonLdTypes,
+    offersCount: ld.offers,
+    ldBlocks: ld.blocks,
     emails, phones, prices,
+    links, socials, forms,
+    hasCta: hasConversionCta(text, html),
+    aiBotsInRobots: robotsMentionsAi(opts.robotsTxt),
+    xRobotsNoindex,
     imgCount, altCoverage,
     wordCount, isHttps, noindex,
-    htmlBytes: opts.htmlBytes ?? html.length,
+    htmlBytes,
+    htmlTokens,
+    readingTimeMin,
+    responseMs: opts.responseMs ?? null,
     llmsTxt: opts.llmsTxt ?? null,
     forAiJson: opts.forAiJson ?? null,
     robotsTxt: opts.robotsTxt ?? null,
@@ -406,7 +514,21 @@ function analyze(html, opts = {}) {
 
   const strengths = checks.filter((c) => c.status === 'pass').map((c) => ({ area: c.area, label: c.label, detail: c.detail }));
 
-  return { score, grade, noindex, checks, issues, strengths, data };
+  const areaOrder = [];
+  const areaMap = new Map();
+  for (const c of checks) {
+    if (!areaMap.has(c.area)) { areaMap.set(c.area, { area: c.area, weight: 0, earned: 0, pass: 0, warn: 0, fail: 0 }); areaOrder.push(c.area); }
+    const a = areaMap.get(c.area);
+    a.weight += c.weight;
+    a.earned += c.status === 'pass' ? c.weight : c.status === 'warn' ? c.weight / 2 : 0;
+    a[c.status] += 1;
+  }
+  const areas = areaOrder.map((name) => {
+    const a = areaMap.get(name);
+    return { area: name, weight: a.weight, earned: a.earned, score: Math.round((a.earned / a.weight) * 100), pass: a.pass, warn: a.warn, fail: a.fail };
+  });
+
+  return { score, grade, noindex, checks, issues, strengths, areas, data };
 }
 
 /* ---------------- fix-pack generation ---------------- */
@@ -497,7 +619,9 @@ async function scanSite(url) {
   const base = new URL(target.toString());
   const origin = `${base.protocol}//${base.host}`;
 
+  const t0 = Date.now();
   const { response, text: html, finalUrl, status } = await fetchText(base.toString(), { timeoutMs: FETCH_TIMEOUT_MS, maxBytes: MAX_HTML_BYTES });
+  const responseMs = Date.now() - t0;
 
   // Auxiliary fetches — best effort, never fatal.
   const aux = { llmsTxt: null, forAiJson: null, robotsTxt: null, sitemapFound: false };
@@ -529,17 +653,29 @@ async function scanSite(url) {
     csp: csp || null,
     cspFrameAncestors: /frame-ancestors/i.test(csp) ? 'frame-ancestors' : null,
     referrer: hget('referrer-policy'),
+    xRobotsTag: hget('x-robots-tag'),
   };
 
   const analysis = analyze(html, {
     finalUrl,
     securityHeaders,
     htmlBytes: html.length,
+    responseMs,
     llmsTxt: aux.llmsTxt,
     forAiJson: aux.forAiJson,
     robotsTxt: aux.robotsTxt,
     sitemapFound: aux.sitemapFound,
   });
+
+  const files = {
+    'for-ai.json': generateForAiJson(analysis, finalUrl),
+    'llms.txt': generateLlmsTxt(analysis, finalUrl),
+    'schema.jsonld': generateJsonLdPatch(analysis, finalUrl),
+  };
+  const agentBytes = Object.values(files).reduce((s, f) => s + Buffer.byteLength(f), 0);
+  const agentTokens = Math.max(1, Math.ceil(agentBytes / 4));
+  const pageTokens = analysis.data.htmlTokens;
+  const savingsPct = Math.max(0, Math.round((1 - agentTokens / pageTokens) * 100));
 
   return {
     ok: true,
@@ -553,6 +689,32 @@ async function scanSite(url) {
       noindex: analysis.noindex,
       wordCount: analysis.data.wordCount,
       htmlBytes: analysis.data.htmlBytes,
+      responseMs,
+      areas: analysis.areas,
+      metrics: {
+        responseMs,
+        htmlBytes: analysis.data.htmlBytes,
+        htmlTokens: analysis.data.htmlTokens,
+        wordCount: analysis.data.wordCount,
+        readingTimeMin: analysis.data.readingTimeMin,
+        forms: analysis.data.forms,
+        hasCta: analysis.data.hasCta,
+        links: analysis.data.links,
+        socials: analysis.data.socials,
+        offersCount: analysis.data.offersCount,
+        ldBlocks: analysis.data.ldBlocks,
+        imgCount: analysis.data.imgCount,
+        altCoverage: Math.round(analysis.data.altCoverage * 100),
+        mailtoLinks: analysis.data.links.mailto,
+        telLinks: analysis.data.links.tel,
+      },
+      comparison: {
+        pageBytes: analysis.data.htmlBytes,
+        pageTokens,
+        agentBytes,
+        agentTokens,
+        savingsPct,
+      },
       counts: {
         high: analysis.issues.filter((i) => i.severity === 'high').length,
         medium: analysis.issues.filter((i) => i.severity === 'medium').length,
@@ -568,17 +730,22 @@ async function scanSite(url) {
         description: analysis.data.metaDescription,
         lang: analysis.data.lang,
         h1: analysis.data.h1Text,
+        canonical: analysis.data.canonical,
+        ogImage: analysis.data.ogImage,
+        twitterCard: analysis.data.twitterCard,
         jsonLdTypes: [...new Set(analysis.data.jsonLdTypes)],
+        ldBlocks: analysis.data.ldBlocks,
+        offersCount: analysis.data.offersCount,
         emails: analysis.data.emails,
         phones: analysis.data.phones,
         prices: analysis.data.prices,
+        socials: analysis.data.socials,
+        forms: analysis.data.forms,
+        hasCta: analysis.data.hasCta,
+        links: analysis.data.links,
       },
     },
-    files: {
-      'for-ai.json': generateForAiJson(analysis, finalUrl),
-      'llms.txt': generateLlmsTxt(analysis, finalUrl),
-      'schema.jsonld': generateJsonLdPatch(analysis, finalUrl),
-    },
+    files,
   };
 }
 

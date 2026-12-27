@@ -77,7 +77,7 @@
           <div>
             <p class="wizard__kicker wizard__kicker--ok">SCAN COMPLETE</p>
             <h1 class="report__title" id="step-report-title">Here's what AI agents see on <span id="report-host">…</span></h1>
-            <p class="report__meta"><span id="report-url">…</span> · scanned <span id="report-time">…</span> · <span id="report-words">0</span> words · <span id="report-kb">0</span> KB HTML</p>
+            <p class="report__meta"><span id="report-url">…</span> · scanned <span id="report-time">…</span> · <span id="report-words">0</span> words · <span id="report-kb">0</span> KB HTML · <span id="report-ms">0</span> ms response</p>
           </div>
           <button class="btn btn--ghost btn--on-dark" id="scan-another">↻ Scan another site</button>
         </div>
@@ -112,6 +112,7 @@
           <div class="report-panel">
             <div class="tabs" role="tablist" aria-label="Report sections">
               <button class="tab is-active" role="tab" aria-selected="true" aria-controls="tab-issues" id="tabbtn-issues">What's wrong <span class="tab__count" id="tabcount-issues">0</span></button>
+              <button class="tab" role="tab" aria-selected="false" aria-controls="tab-agentview" id="tabbtn-agentview">Agent vs human</button>
               <button class="tab" role="tab" aria-selected="false" aria-controls="tab-extracted" id="tabbtn-extracted">What they extracted</button>
               <button class="tab" role="tab" aria-selected="false" aria-controls="tab-fixpack" id="tabbtn-fixpack">Your fix pack <span class="tab__count">3</span></button>
               <button class="tab" role="tab" aria-selected="false" aria-controls="tab-checks" id="tabbtn-checks">All checks</button>
@@ -119,11 +120,50 @@
 
             <div class="tab-panel is-active" id="tab-issues" role="tabpanel" aria-labelledby="tabbtn-issues"></div>
 
+            <div class="tab-panel" id="tab-agentview" role="tabpanel" aria-labelledby="tabbtn-agentview"></div>
+
             <div class="tab-panel" id="tab-extracted" role="tabpanel" aria-labelledby="tabbtn-extracted"></div>
 
             <div class="tab-panel" id="tab-fixpack" role="tabpanel" aria-labelledby="tabbtn-fixpack"></div>
 
             <div class="tab-panel" id="tab-checks" role="tabpanel" aria-labelledby="tabbtn-checks"></div>
+          </div>
+        </div>
+
+        <!-- Deep read: cost comparison, area scores, raw page facts -->
+        <div class="report-deep">
+          <div class="deep-card deep-card--wide">
+            <p class="deep-card__kicker">AGENT VS HUMAN COST</p>
+            <h3 class="deep-card__title">The same page, two audiences</h3>
+            <div class="compare">
+              <div class="compare__pane">
+                <div class="compare__label">What people see</div>
+                <div class="compare__big"><span id="cmp-page-kb">0</span> KB</div>
+                <div class="compare__sub">≈ <span id="cmp-page-tokens">0</span> tokens of HTML, inline CSS, scripts and markup</div>
+              </div>
+              <div class="compare__arrow" aria-hidden="true">→</div>
+              <div class="compare__pane compare__pane--agent">
+                <div class="compare__label">What an agent needs</div>
+                <div class="compare__big"><span id="cmp-agent-tokens">0</span> tokens</div>
+                <div class="compare__sub"><span id="cmp-agent-kb">0</span> KB across the generated fix pack (for-ai.json + llms.txt + schema)</div>
+              </div>
+              <div class="compare__saving">
+                <span class="savings-pill">−<span id="cmp-savings">0</span>%</span>
+                <span class="compare__saving-label">fewer tokens when agents read your pack instead of the raw page</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="deep-card">
+            <p class="deep-card__kicker">SCORES BY AREA</p>
+            <h3 class="deep-card__title">Where the points live</h3>
+            <div class="area-bars" id="area-bars"></div>
+          </div>
+
+          <div class="deep-card">
+            <p class="deep-card__kicker">PAGE FACTS</p>
+            <h3 class="deep-card__title">Raw material from the scan</h3>
+            <div class="metric-grid" id="metric-grid"></div>
           </div>
         </div>
       </section>
@@ -198,7 +238,7 @@
     'Detecting prices, emails and phones',
     'Checking Open Graph and canonical URL',
     'Auditing security headers',
-    'Scoring 25 AI-readiness checks'
+    'Scoring all AI-readiness checks'
   ];
   var STATUS_LINES = [
     'Opening a connection…',
@@ -313,6 +353,7 @@
     $('#report-time').textContent = new Date(json.scannedAt).toLocaleString();
     $('#report-words').textContent = (r.wordCount || 0).toLocaleString();
     $('#report-kb').textContent = String(Math.round(((r.htmlBytes || 0) / 1024) * 10) / 10);
+    $('#report-ms').textContent = (r.responseMs != null ? r.responseMs : (r.metrics && r.metrics.responseMs != null ? r.metrics.responseMs : '—'));
 
     // Dial
     var CIRC = 2 * Math.PI * 58;
@@ -349,9 +390,13 @@
     requestAnimationFrame(tick);
 
     renderIssues(r.issues);
+    renderAgentView(json);
     renderExtracted(r.extracted, r);
     renderFixPack(json.files || {});
     renderChecks(r.checks);
+    renderComparison(r.comparison, r.htmlBytes);
+    renderAreas(r.areas || []);
+    renderMetrics(r.metrics || {}, r);
   }
 
   function hostOf(u) { try { return new URL(u).hostname; } catch (e) { return u || ''; } }
@@ -379,6 +424,137 @@
     });
   }
 
+  function renderAgentView(json) {
+    var host = $('#tab-agentview');
+    host.innerHTML = '';
+    var r = json.report || {};
+    var ex = r.extracted || {};
+    var hostName = hostOf(json.finalUrl);
+    var wrap = el('div', 'avh');
+
+    // Left: exactly what an agent parses out of the page
+    var agentPane = el('div', 'avh__pane');
+    var agentBar = el('div', 'avh__bar');
+    agentBar.appendChild(el('span', 'avh__bar-name', 'agent-view.json'));
+    agentBar.appendChild(el('span', null, 'the facts an agent can quote'));
+    agentPane.appendChild(agentBar);
+    var agentView = {
+      url: json.finalUrl,
+      business: {
+        name: ex.h1 || ex.title || hostName,
+        language: ex.lang || null,
+      },
+      description: ex.description || null,
+      primary_heading: ex.h1 || null,
+      canonical: ex.canonical || null,
+      contact: {
+        emails: ex.emails || [],
+        phones: ex.phones || [],
+        mailto_tel_links: ex.links ? (ex.links.mailto + ex.links.tel) : 0,
+      },
+      prices_found: ex.prices || [],
+      structured_data: (ex.jsonLdTypes || []).filter(function (t) { return t !== '__invalid_jsonld__'; }),
+      offers_in_schema: ex.offersCount || 0,
+      social_profiles: ex.socials || [],
+      noindex: !!r.noindex,
+      ai_readiness: { score: r.score, grade: r.grade },
+    };
+    var pre = el('pre', 'code-card__pre avh__pre');
+    pre.textContent = JSON.stringify(agentView, null, 2);
+    agentPane.appendChild(pre);
+
+    // Right: a miniature render of what people see
+    var humanPane = el('div', 'avh__pane');
+    var humanBar = el('div', 'avh__bar');
+    humanBar.appendChild(el('span', 'avh__bar-name', 'the rendered page'));
+    humanBar.appendChild(el('span', null, 'what a person sees'));
+    humanPane.appendChild(humanBar);
+    var browser = el('div', 'avh__browser');
+    var chrome = el('div', 'avh__chrome');
+    chrome.appendChild(el('span', 'avh__dot')); chrome.appendChild(el('span', 'avh__dot')); chrome.appendChild(el('span', 'avh__dot'));
+    chrome.appendChild(el('span', 'avh__url', json.finalUrl));
+    browser.appendChild(chrome);
+    var page = el('div', 'avh__page');
+    page.appendChild(el('div', 'avh__kicker', hostName));
+    page.appendChild(el('div', 'avh__site', ex.h1 || ex.title || 'No heading or title found'));
+    page.appendChild(el('p', 'avh__desc', ex.description || 'No meta description — people (and agents) get no summary of what this business does.'));
+    if (ex.hasCta) page.appendChild(el('span', 'avh__cta', 'Book a call / get a quote →'));
+    if ((ex.prices || []).length) {
+      var priceRow = el('div', 'avh__prices');
+      ex.prices.slice(0, 6).forEach(function (p) { priceRow.appendChild(el('span', 'avh__price', p)); });
+      page.appendChild(priceRow);
+    } else {
+      page.appendChild(el('p', 'avh__noprices', 'No prices visible — a human would bounce.'));
+    }
+    var contact = [].concat(ex.emails || [], ex.phones || []);
+    page.appendChild(el('div', 'avh__contact', contact.length ? contact.join('  ·  ') : 'No contact details on the page.'));
+    browser.appendChild(page);
+    humanPane.appendChild(browser);
+
+    wrap.appendChild(agentPane);
+    wrap.appendChild(humanPane);
+    host.appendChild(wrap);
+  }
+
+  function renderComparison(cmp, htmlBytesFallback) {
+    cmp = cmp || { pageBytes: htmlBytesFallback || 0, pageTokens: Math.ceil((htmlBytesFallback || 0) / 4), agentBytes: 0, agentTokens: 0, savingsPct: 0 };
+    $('#cmp-page-kb').textContent = String(Math.round((cmp.pageBytes / 1024) * 10) / 10);
+    $('#cmp-page-tokens').textContent = (cmp.pageTokens || 0).toLocaleString();
+    $('#cmp-agent-tokens').textContent = (cmp.agentTokens || 0).toLocaleString();
+    $('#cmp-agent-kb').textContent = String(Math.round((cmp.agentBytes / 1024) * 10) / 10);
+    $('#cmp-savings').textContent = String(cmp.savingsPct || 0);
+  }
+
+  function renderAreas(areas) {
+    var host = $('#area-bars');
+    host.innerHTML = '';
+    if (!areas.length) {
+      host.appendChild(el('p', 'deep-card__empty', 'No area data returned.'));
+      return;
+    }
+    areas.forEach(function (a) {
+      var row = el('div', 'area-bar');
+      var top = el('div', 'area-bar__row');
+      top.appendChild(el('span', 'area-bar__name', a.area));
+      top.appendChild(el('span', 'area-bar__pct', a.score + '%'));
+      row.appendChild(top);
+      var track = el('div', 'area-bar__track');
+      var fill = el('div', 'area-bar__fill' + (a.score >= 70 ? ' is-good' : a.score >= 40 ? ' is-mid' : ' is-bad'));
+      fill.style.width = '0%';
+      track.appendChild(fill);
+      row.appendChild(track);
+      host.appendChild(row);
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { fill.style.width = Math.max(2, a.score) + '%'; });
+      });
+    });
+  }
+
+  function renderMetrics(m, r) {
+    var host = $('#metric-grid');
+    host.innerHTML = '';
+    var links = m.links || { total: 0, internal: 0, external: 0 };
+    var tiles = [
+      { label: 'Response', value: (m.responseMs != null ? m.responseMs + ' ms' : '—'), sub: 'homepage fetch' },
+      { label: 'Page weight', value: (Math.round(((m.htmlBytes || 0) / 1024) * 10) / 10) + ' KB', sub: 'HTML only' },
+      { label: 'Est. tokens', value: '~' + (m.htmlTokens || 0).toLocaleString(), sub: 'raw page ≈ bytes ÷ 4' },
+      { label: 'Words', value: (m.wordCount || 0).toLocaleString(), sub: (m.readingTimeMin || 0) + ' min read' },
+      { label: 'Alt coverage', value: (m.altCoverage != null ? m.altCoverage : 0) + '%', sub: (m.imgCount || 0) + ' image(s)' },
+      { label: 'Offers in schema', value: String(m.offersCount || 0), sub: (m.ldBlocks || 0) + ' JSON-LD block(s)' },
+      { label: 'Links', value: String(links.total || 0), sub: (links.internal || 0) + ' internal · ' + (links.external || 0) + ' external' },
+      { label: 'Contact hrefs', value: String((m.mailtoLinks || 0) + (m.telLinks || 0)), sub: (m.mailtoLinks || 0) + ' mailto · ' + (m.telLinks || 0) + ' tel' },
+      { label: 'Conversion path', value: m.hasCta ? 'Yes' : 'Missing', sub: m.forms ? m.forms + ' form(s) / CTA copy' : 'no form or CTA found', bad: !m.hasCta },
+      { label: 'Socials', value: String((m.socials || []).length), sub: (m.socials || []).join(', ') || 'none detected' }
+    ];
+    tiles.forEach(function (t) {
+      var tile = el('div', 'metric-tile' + (t.bad ? ' metric-tile--bad' : ''));
+      tile.appendChild(el('div', 'metric-tile__label', t.label));
+      tile.appendChild(el('div', 'metric-tile__value', t.value));
+      tile.appendChild(el('div', 'metric-tile__sub', t.sub));
+      host.appendChild(tile);
+    });
+  }
+
   function renderExtracted(ex, report) {
     var host = $('#tab-extracted');
     host.innerHTML = '';
@@ -403,10 +579,18 @@
     row('Meta description', ex.description);
     row('Language', ex.lang);
     row('Main heading (H1)', ex.h1);
+    row('Canonical URL', ex.canonical);
+    row('Social image', ex.ogImage);
+    row('Twitter card', ex.twitterCard);
     row('Structured data (JSON-LD)', ex.jsonLdTypes);
+    row('Offers in schema', ex.offersCount != null ? String(ex.offersCount) + ' offer block(s) in ' + (ex.ldBlocks || 0) + ' block(s)' : null);
     row('Emails', ex.emails);
     row('Phones', ex.phones);
     row('Price figures', ex.prices);
+    row('Social profiles', ex.socials || []);
+    row('Forms detected', ex.forms != null ? String(ex.forms) : null);
+    row('Conversion path', ex.hasCta ? 'Form or booking/quote CTA found' : 'None found');
+    if (ex.links) row('Links', String(ex.links.total) + ' total — ' + ex.links.internal + ' internal · ' + ex.links.external + ' external');
     host.appendChild(wrap);
     if (report.noindex) {
       host.appendChild(el('div', 'issues-empty issues-empty--warn', '⚠ This site is marked noindex. AI assistants and search engines are instructed to ignore it.'));
@@ -441,20 +625,42 @@
   function renderChecks(checks) {
     var host = $('#tab-checks');
     host.innerHTML = '';
-    var list = el('ul', 'checks-list');
+    var groups = {};
+    var order = [];
     checks.forEach(function (c) {
-      var li = el('li', 'check check--' + c.status);
-      li.appendChild(el('span', 'check__icon', c.status === 'pass' ? '✓' : c.status === 'warn' ? '!' : '✕'));
-      var body = el('div', 'check__body');
-      var line = el('div', 'check__line');
-      line.appendChild(el('span', 'check__label', c.label));
-      line.appendChild(el('span', 'check__area', c.area));
-      body.appendChild(line);
-      body.appendChild(el('p', 'check__detail', c.detail));
-      li.appendChild(body);
-      list.appendChild(li);
+      if (!groups[c.area]) { groups[c.area] = []; order.push(c.area); }
+      groups[c.area].push(c);
     });
-    host.appendChild(list);
+    order.forEach(function (area) {
+      var list = groups[area];
+      var w = 0, e = 0, passed = 0;
+      list.forEach(function (c) {
+        w += c.weight;
+        e += c.status === 'pass' ? c.weight : c.status === 'warn' ? c.weight / 2 : 0;
+        if (c.status === 'pass') passed += 1;
+      });
+      var pct = Math.round((e / w) * 100);
+      var head = el('div', 'check-group');
+      head.appendChild(el('span', 'check-group__name', area));
+      var score = el('span', 'check-group__score ' + (pct >= 70 ? 'is-good' : pct >= 40 ? 'is-mid' : 'is-bad'), pct + '% · ' + passed + '/' + list.length + ' pass');
+      head.appendChild(score);
+      host.appendChild(head);
+
+      var ul = el('ul', 'checks-list checks-list--grouped');
+      list.forEach(function (c) {
+        var li = el('li', 'check check--' + c.status);
+        li.appendChild(el('span', 'check__icon', c.status === 'pass' ? '✓' : c.status === 'warn' ? '!' : '✕'));
+        var body = el('div', 'check__body');
+        var line = el('div', 'check__line');
+        line.appendChild(el('span', 'check__label', c.label));
+        line.appendChild(el('span', 'check__area', 'w' + c.weight));
+        body.appendChild(line);
+        body.appendChild(el('p', 'check__detail', c.detail));
+        li.appendChild(body);
+        ul.appendChild(li);
+      });
+      host.appendChild(ul);
+    });
   }
 
   function copyText(text, btn) {
