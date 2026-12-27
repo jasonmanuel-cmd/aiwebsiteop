@@ -184,13 +184,19 @@ function extractJsonLdTypes(html) {
   while ((m = re.exec(html))) {
     try {
       const parsed = JSON.parse(m[1].trim());
-      const collect = (node) => {
-        if (!node || typeof node !== 'object') return;
+      const collect = (node, depth = 0) => {
+        if (!node || typeof node !== 'object' || depth > 6) return;
         const t = node['@type'];
         if (typeof t === 'string') types.push(t);
         else if (Array.isArray(t)) t.forEach((x) => typeof x === 'string' && types.push(x));
-        if (Array.isArray(node['@graph'])) node['@graph'].forEach(collect);
-        if (node.mainEntity) collect(node.mainEntity);
+        for (const key of Object.keys(node)) {
+          if (key === '@type' || key === '@context') continue;
+          const value = node[key];
+          if (value && typeof value === 'object') {
+            if (Array.isArray(value)) value.forEach((child) => collect(child, depth + 1));
+            else collect(value, depth + 1);
+          }
+        }
       };
       if (Array.isArray(parsed)) parsed.forEach(collect); else collect(parsed);
     } catch {
