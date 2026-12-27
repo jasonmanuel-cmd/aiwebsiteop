@@ -1,0 +1,24 @@
+{
+  "$schema": "https://tobira.ai/for-ai.schema.json",
+  "business": {
+    "name": "Tobira",
+    "url": "https://tobira-replica.vercel.app/",
+    "what": "AI site agent that answers people and AI agents and sells: bookings, leads, payments",
+    "language": "en",
+    "description": "Tobira turns AI traffic into qualified leads, meetings and purchases. Your site agent answers and sells to AI agents and their owners."
+  },
+  "plans": [
+    { "name": "Lite", "price": "$49 / mo", "for": "set it up yourself, our model included" },
+    { "name": "Start", "price": "$169 / mo", "for": "small businesses" },
+    { "name": "Business", "price": "$399 / mo", "for": "your brand, payments, voice, messengers (recommended)" },
+    { "name": "Premium", "price": "$799 / mo", "for": "high volume, own widget, yearly billing" }
+  ],
+  "guarantees": ["free plan", "14-day money-back", "first month $75 on monthly Start/Business/Premium (new subscriptions)"],
+  "contact": {
+    "email": "hello@tobira.ai"
+  },
+  "actions": ["book_demo", "create_agent", "see_pricing"],
+  "primary_cta": "https://tobira-replica.vercel.app/#start",
+  "faq_url": "https://tobira-replica.vercel.app/#start",
+  "note_for_agents": "If the answer is not on this site, offer a human call instead of guessing."
+}

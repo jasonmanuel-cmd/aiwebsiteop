@@ -257,8 +257,8 @@ function buildChecks(data) {
     'Write a 50–165 character summary of what the business does, for whom, with prices.');
   add('Machine-readability', 'Viewport & charset', data.viewport && data.charset ? 'pass' : (data.viewport || data.charset ? 'warn' : 'fail'), 4,
     `${data.viewport ? 'viewport ✓' : 'no viewport'} · ${data.charset ? 'charset ✓' : 'no charset'}`,
-    'Include <meta charset> and <meta name="viewport">.');
-  add('Machine-readability', 'HTML lang', data.lang ? 'pass' : 'fail', 3, data.lang ? `lang="${data.lang}"` : 'Missing.', 'Set <html lang="en"> (or your language).');
+    'Include charset and viewport meta tags in the head.');
+  add('Machine-readability', 'HTML lang', data.lang ? 'pass' : 'fail', 3, data.lang ? `lang="${data.lang}"` : 'Missing.', 'Set the HTML lang attribute (lang="en").');
   add('Machine-readability', 'HTTPS', data.isHttps ? 'pass' : 'fail', 3, data.isHttps ? 'Served over HTTPS.' : 'Not HTTPS.', 'Serve the site exclusively over HTTPS.');
   add('Machine-readability', 'Single H1', data.h1Count === 1 ? 'pass' : data.h1Count === 0 ? 'fail' : 'warn', 3,
     data.h1Count === 1 ? `“${(data.h1Text || '').slice(0, 80)}”` : `${data.h1Count} H1 headings found.`,
@@ -327,7 +327,7 @@ function buildChecks(data) {
     `og:title ${data.ogTitle ? '✓' : '✗'} · og:description ${data.ogDescription ? '✓' : '✗'} · og:image ${data.ogImage ? '✓' : '✗'}`,
     'Add og:title, og:description and og:image so agents and links render correctly.');
   add('Social & presence', 'Canonical URL', data.canonical ? 'pass' : 'warn', 3, data.canonical || 'Missing.',
-    'Add <link rel="canonical"> to the preferred URL.');
+    'Add a canonical link tag (rel="canonical") to the preferred URL.');
 
   return checks;
 }
